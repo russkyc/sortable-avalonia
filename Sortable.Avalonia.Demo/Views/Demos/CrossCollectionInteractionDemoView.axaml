@@ -1,4 +1,4 @@
-﻿<UserControl
+<UserControl
     x:Class="Sortable.Avalonia.Demo.Views.Demos.CrossCollectionInteractionDemoView"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -38,7 +38,7 @@
                 <Button
                     Command="{Binding MoveTopIntakeToResolutionCommand}"
                     Content="Resolve Top Incident"
-                    Theme="{StaticResource AccentButtonTheme}" />
+                    Classes="accent" />
                 <Button Command="{Binding MoveTopResolutionToIntakeCommand}" Content="Re-open Top Resolution" />
                 <Button Command="{Binding MoveRandomDirectionCommand}" Content="Random Transfer" />
             </StackPanel>

@@ -1,4 +1,4 @@
-﻿<UserControl
+<UserControl
     x:Class="Sortable.Avalonia.Demo.Views.Demos.SwapModeDemoView"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -32,7 +32,7 @@
                 </StackPanel>
             </Border>
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button Theme="{StaticResource AccentButtonTheme}" Command="{Binding SwapModeItemsProgrammaticallyCommand}" Content="Swap First &amp; Last Slot" />
+                <Button Classes="accent" Command="{Binding SwapModeItemsProgrammaticallyCommand}" Content="Swap First &amp; Last Slot" />
                 <Button Command="{Binding RandomizeSwapModeCommand}" Content="Random Swap" />
             </StackPanel>
             <Border

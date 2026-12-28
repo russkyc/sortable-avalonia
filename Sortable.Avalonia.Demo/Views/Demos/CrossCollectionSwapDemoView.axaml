@@ -1,4 +1,4 @@
-﻿<UserControl
+<UserControl
     x:Class="Sortable.Avalonia.Demo.Views.Demos.CrossCollectionSwapDemoView"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -32,7 +32,7 @@
                 </StackPanel>
             </Border>
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button Theme="{StaticResource AccentButtonTheme}" Command="{Binding SwapFirstItemsCommand}" Content="Swap Team Leads" />
+                <Button Classes="accent" Command="{Binding SwapFirstItemsCommand}" Content="Swap Team Leads" />
                 <Button Command="{Binding SwapLastItemsCommand}" Content="Swap Last Members" />
                 <Button Command="{Binding RandomSwapCommand}" Content="Random Swap" />
             </StackPanel>
