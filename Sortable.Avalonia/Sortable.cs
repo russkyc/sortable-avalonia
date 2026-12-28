@@ -30,6 +30,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Input;
+using Avalonia.Controls.Templates;
 using Avalonia.Markup.Xaml.Templates;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
@@ -285,6 +286,91 @@ public partial class Sortable
     public static void SetDraggingTemplate(ItemsControl element, DataTemplate? value) => element.SetValue(DraggingTemplateProperty, value);
 
     /// <summary>
+    /// Specifies a custom template for the source ghost shown at the original item slot.
+    /// Defaults to the faded original item container.
+    /// </summary>
+    public static readonly AttachedProperty<IDataTemplate?> SourceGhostTemplateProperty =
+        AvaloniaProperty.RegisterAttached<Sortable, ItemsControl, IDataTemplate?>("SourceGhostTemplate");
+
+    /// <summary>
+    /// Gets the source ghost template for the specified ItemsControl.
+    /// </summary>
+    public static IDataTemplate? GetSourceGhostTemplate(ItemsControl element) => element.GetValue(SourceGhostTemplateProperty);
+
+    /// <summary>
+    /// Sets the source ghost template for the specified ItemsControl.
+    /// </summary>
+    public static void SetSourceGhostTemplate(ItemsControl element, IDataTemplate? value) => element.SetValue(SourceGhostTemplateProperty, value);
+
+    /// <summary>
+    /// Specifies a custom template for the destination ghost shown at the target insertion slot.
+    /// Defaults to the target ItemsControl's item template.
+    /// </summary>
+    public static readonly AttachedProperty<IDataTemplate?> DestinationGhostTemplateProperty =
+        AvaloniaProperty.RegisterAttached<Sortable, ItemsControl, IDataTemplate?>("DestinationGhostTemplate");
+
+    /// <summary>
+    /// Gets the destination ghost template for the specified ItemsControl.
+    /// </summary>
+    public static IDataTemplate? GetDestinationGhostTemplate(ItemsControl element) => element.GetValue(DestinationGhostTemplateProperty);
+
+    /// <summary>
+    /// Sets the destination ghost template for the specified ItemsControl.
+    /// </summary>
+    public static void SetDestinationGhostTemplate(ItemsControl element, IDataTemplate? value) => element.SetValue(DestinationGhostTemplateProperty, value);
+
+    /// <summary>
+    /// Controls whether the source ghost is rendered while dragging. Defaults to true.
+    /// </summary>
+    public static readonly AttachedProperty<bool> ShowSourceGhostProperty =
+        AvaloniaProperty.RegisterAttached<Sortable, ItemsControl, bool>("ShowSourceGhost", defaultValue: true);
+
+    /// <summary>
+    /// Gets whether the source ghost is shown for the specified ItemsControl.
+    /// </summary>
+    public static bool GetShowSourceGhost(ItemsControl element) => element.GetValue(ShowSourceGhostProperty);
+
+    /// <summary>
+    /// Sets whether the source ghost is shown for the specified ItemsControl.
+    /// </summary>
+    public static void SetShowSourceGhost(ItemsControl element, bool value) => element.SetValue(ShowSourceGhostProperty, value);
+
+    /// <summary>
+    /// Controls whether the destination ghost is rendered while dragging. Defaults to true.
+    /// </summary>
+    public static readonly AttachedProperty<bool> ShowDestinationGhostProperty =
+        AvaloniaProperty.RegisterAttached<Sortable, ItemsControl, bool>("ShowDestinationGhost", defaultValue: true);
+
+    /// <summary>
+    /// Gets whether the destination ghost is shown for the specified ItemsControl.
+    /// </summary>
+    public static bool GetShowDestinationGhost(ItemsControl element) => element.GetValue(ShowDestinationGhostProperty);
+
+    /// <summary>
+    /// Sets whether the destination ghost is shown for the specified ItemsControl.
+    /// </summary>
+    public static void SetShowDestinationGhost(ItemsControl element, bool value) => element.SetValue(ShowDestinationGhostProperty, value);
+
+    /// <summary>
+    /// Gets whether the specified ItemsControl owns the active drag.
+    /// </summary>
+    public static readonly AttachedProperty<bool> IsDragSourceProperty =
+        AvaloniaProperty.RegisterAttached<Sortable, ItemsControl, bool>("IsDragSource", defaultValue: false);
+
+    /// <summary>
+    /// Gets whether the specified ItemsControl owns the active drag.
+    /// </summary>
+    public static bool GetIsDragSource(ItemsControl element) => element.GetValue(IsDragSourceProperty);
+
+    private static void SetIsDragSource(ItemsControl? element, bool value)
+    {
+        if (element != null)
+        {
+            element.SetValue(IsDragSourceProperty, value);
+        }
+    }
+
+    /// <summary>
     /// Enables auto-scrolling when dragging near the edges of a ScrollViewer.
     /// </summary>
     public static readonly AttachedProperty<bool> AutoScrollProperty =
@@ -356,6 +442,7 @@ public partial class Sortable
     private static Border? _dragProxy; // Content inside the overlay
     private static ContentPresenter? _sameCollectionPlaceholder;
     private static ContentPresenter? _crossCollectionPlaceholder; // Uses target ItemTemplate for cross-collection preview
+    private static ContentPresenter? _sourceGhost; // Custom source ghost overlay when SourceGhostTemplate is set
     private static RenderTargetBitmap? _dragProxyBitmap; // Snapshot used by the drag proxy
     private static Point _dragProxyOffset; // Offset from pointer to proxy top-left
     private static DispatcherTimer? _autoScrollTimer;
@@ -369,6 +456,11 @@ public partial class Sortable
 
     private static readonly List<Rect> SlotBounds = new();
     private static readonly List<Control> LogicalChildren = new();
+    private static readonly List<int> RealizedIndices = new();
+    private static TopLevel? _dragTopLevel;
+    private static Size _dragElementSize;
+    private static ItemsControl? _activePointerOwner;
+    private static readonly List<ItemsControl> DragClearingSubscriptions = new();
 
     private static object? _draggedData;
     private static ItemsControl? _currentItemsControl;
@@ -394,5 +486,9 @@ public partial class Sortable
         DroppableProperty.Changed.AddClassHandler<ItemsControl>(HandleDroppableChanged);
         IsSortableProperty.Changed.AddClassHandler<Control>(HandleIsSortableChanged);
         IsDroppableProperty.Changed.AddClassHandler<Control>(HandleIsDroppableChanged);
+        SourceGhostTemplateProperty.Changed.AddClassHandler<ItemsControl>(HandleGhostPropertyChanged);
+        DestinationGhostTemplateProperty.Changed.AddClassHandler<ItemsControl>(HandleGhostPropertyChanged);
+        ShowSourceGhostProperty.Changed.AddClassHandler<ItemsControl>(HandleGhostPropertyChanged);
+        ShowDestinationGhostProperty.Changed.AddClassHandler<ItemsControl>(HandleGhostPropertyChanged);
     }
 }

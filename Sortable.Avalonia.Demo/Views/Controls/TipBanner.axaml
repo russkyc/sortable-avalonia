@@ -1,0 +1,29 @@
+<UserControl
+    x:Class="Sortable.Avalonia.Demo.Views.Controls.TipBanner"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:controls="using:Sortable.Avalonia.Demo.Views.Controls"
+    xmlns:ic="using:FluentIcons.Avalonia"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    x:DataType="controls:TipBanner"
+    mc:Ignorable="d">
+    <Border Classes="info-bar">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <ic:FluentIcon
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                FontSize="16"
+                Foreground="{DynamicResource AccentFillColorDefaultBrush}"
+                Icon="Info"
+                IconVariant="Regular" />
+            <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Classes="section-title" Text="{Binding $parent[controls:TipBanner].Title}" />
+                <TextBlock
+                    FontSize="12"
+                    Text="{Binding $parent[controls:TipBanner].Text}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

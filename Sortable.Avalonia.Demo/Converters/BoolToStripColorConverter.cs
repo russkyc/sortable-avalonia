@@ -37,12 +37,12 @@ public class BoolToStripColorConverter : IValueConverter
     {
         var sortable = value as bool? ?? true;
         return sortable
-            ? GetBrush("AccentFillColorDefaultBrush", Brushes.DodgerBlue)
-            : GetBrush("ControlFillColorDisabledBrush", Brushes.Gray);
+        ? GetBrush("AccentFillColorDefaultBrush", Brushes.DodgerBlue)
+        : GetBrush("ControlFillColorDisabledBrush", Brushes.Gray);
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        throw new NotImplementedException();
+    throw new NotImplementedException();
 
     private static IBrush GetBrush(string key, IBrush fallback)
     {

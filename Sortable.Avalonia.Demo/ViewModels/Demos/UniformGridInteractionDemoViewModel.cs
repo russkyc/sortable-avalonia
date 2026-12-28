@@ -1,4 +1,4 @@
-﻿// MIT License
+// MIT License
 // 
 // Copyright (c) 2026 Russell Camo (russkyc)
 // 
@@ -26,6 +26,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Sortable.Avalonia.Demo.Models;
 
+using FluentIcons.Common;
+
 namespace Sortable.Avalonia.Demo.ViewModels.Demos;
 
 public partial class UniformGridInteractionDemoViewModel : DemoViewModelBase
@@ -35,21 +37,21 @@ public partial class UniformGridInteractionDemoViewModel : DemoViewModelBase
     [ObservableProperty]
     private ObservableCollection<SortableItem> _laneA =
     [
-        new SortableItem("Auth Service")       { Tag = "🔑", Note = "3 replicas · Healthy" },
-        new SortableItem("Billing API")        { Tag = "💳", Note = "1 replica · Degraded" },
-        new SortableItem("Search Engine")      { Tag = "🔍", Note = "5 replicas · Healthy" },
-        new SortableItem("Notification Worker") { Tag = "🔔", Note = "2 replicas · Healthy" },
-        new SortableItem("Data Warehouse")     { Tag = "🗄",  Note = "1 replica · Maintenance" },
-    ];
+        new SortableItem("Auth Service") { Icon = Icon.ShieldLock, Note = "3 replicas - Healthy" },
+        new SortableItem("Billing API")  { Icon = Icon.Payment, Note = "1 replica - Degraded" },
+        new SortableItem("Search Engine")  { Icon = Icon.Search, Note = "5 replicas - Healthy" },
+        new SortableItem("Notification Worker") { Icon = Icon.Megaphone, Note = "2 replicas - Healthy" },
+        new SortableItem("Data Warehouse") { Icon = Icon.Database,  Note = "1 replica - Maintenance" },
+  ];
 
     [ObservableProperty]
     private ObservableCollection<SortableItem> _laneB =
     [
-        new SortableItem("Mobile iOS")    { Tag = "📱", Note = "CDN · v4.2.1" },
-        new SortableItem("Mobile Android") { Tag = "🤖", Note = "CDN · v4.1.9" },
-        new SortableItem("Admin Portal")  { Tag = "🖥",  Note = "Edge · v2.0.3" },
-        new SortableItem("Feature Flags") { Tag = "🚩", Note = "Global · 48 flags" },
-    ];
+        new SortableItem("Mobile iOS")  { Icon = Icon.Phone, Note = "CDN - v4.2.1" },
+        new SortableItem("Mobile Android") { Icon = Icon.Phone, Note = "CDN - v4.1.9" },
+        new SortableItem("Admin Portal")  { Icon = Icon.Window,  Note = "Edge - v2.0.3" },
+        new SortableItem("Feature Flags") { Icon = Icon.ToggleLeft, Note = "Global - 48 flags" },
+  ];
 
     [RelayCommand]
     private void OnItemDropped(SortableDropEventArgs e)
@@ -60,14 +62,14 @@ public partial class UniformGridInteractionDemoViewModel : DemoViewModelBase
         e.TransferMode = SortableTransferMode.Move;
         var isToB = ReferenceEquals(e.TargetCollection, LaneB);
         if (TryApplyDropMutation(e))
-            LogEvent("🔄", $"'{item.Name}' transferred to {(isToB ? "Product" : "Platform")} Team (drag)");
+            LogEvent(Icon.ArrowRight, $"'{item.Name}' transferred to {(isToB ? "Product" : "Platform")} Team (drag)");
     }
 
     [RelayCommand]
     private void MoveTopAToB()
     {
         if (LaneA.Count == 0) return;
-        LogEvent("→", $"'{LaneA[0].Name}' transferred to Product Team");
+        LogEvent(Icon.ArrowRight, $"'{LaneA[0].Name}' transferred to Product Team");
         MoveTopItem(LaneA, LaneB);
     }
 
@@ -75,7 +77,7 @@ public partial class UniformGridInteractionDemoViewModel : DemoViewModelBase
     private void MoveTopBToA()
     {
         if (LaneB.Count == 0) return;
-        LogEvent("←", $"'{LaneB[0].Name}' transferred to Platform Team");
+        LogEvent(Icon.ArrowRight, $"'{LaneB[0].Name}' transferred to Platform Team");
         MoveTopItem(LaneB, LaneA);
     }
 
@@ -86,13 +88,13 @@ public partial class UniformGridInteractionDemoViewModel : DemoViewModelBase
         if (moveAToB)
         {
             if (LaneA.Count == 0) return;
-            LogEvent("→", $"'{LaneA[0].Name}' transferred to Product Team (random)");
+            LogEvent(Icon.ArrowShuffle, $"'{LaneA[0].Name}' transferred to Product Team (random)");
             MoveTopItem(LaneA, LaneB);
         }
         else
         {
             if (LaneB.Count == 0) return;
-            LogEvent("←", $"'{LaneB[0].Name}' transferred to Platform Team (random)");
+            LogEvent(Icon.ArrowShuffle, $"'{LaneB[0].Name}' transferred to Platform Team (random)");
             MoveTopItem(LaneB, LaneA);
         }
     }

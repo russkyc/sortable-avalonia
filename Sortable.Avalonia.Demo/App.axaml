@@ -7,26 +7,6 @@
 
     <Application.Styles>
         <Fluent2Theme />
+        <StyleInclude Source="/Styles/FluentDemoStyles.axaml" />
     </Application.Styles>
-
-    <Application.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.ThemeDictionaries>
-                <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="InfoBarBackgroundBrush" Color="#E8F4FE" />
-                    <SolidColorBrush x:Key="InfoBarSuccessBackgroundBrush" Color="#DFF6DD" />
-                    <SolidColorBrush x:Key="NavPaneBackgroundBrush" Color="#F3F3F3" />
-                    <SolidColorBrush x:Key="NavPaneBorderBrush" Color="#E5E5E5" />
-                    <SolidColorBrush x:Key="NavHeaderForegroundBrush" Color="#717171" />
-                </ResourceDictionary>
-                <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="InfoBarBackgroundBrush" Color="#1A3A5C" />
-                    <SolidColorBrush x:Key="InfoBarSuccessBackgroundBrush" Color="#1A3A1F" />
-                    <SolidColorBrush x:Key="NavPaneBackgroundBrush" Color="#202020" />
-                    <SolidColorBrush x:Key="NavPaneBorderBrush" Color="#383838" />
-                    <SolidColorBrush x:Key="NavHeaderForegroundBrush" Color="#9D9D9D" />
-                </ResourceDictionary>
-            </ResourceDictionary.ThemeDictionaries>
-        </ResourceDictionary>
-    </Application.Resources>
 </Application>

@@ -1,4 +1,4 @@
-﻿// MIT License
+// MIT License
 // 
 // Copyright (c) 2026 Russell Camo (russkyc)
 // 
@@ -38,5 +38,5 @@ public class BoolToIconConverter : IValueConverter
     }
 
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        throw new NotImplementedException();
+    throw new NotImplementedException();
 }

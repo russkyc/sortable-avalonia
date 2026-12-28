@@ -1,25 +1,11 @@
-<UserControl
-    x:Class="Sortable.Avalonia.Demo.Views.Demos.ListBoxDemoView"
-    xmlns="https://github.com/avaloniaui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:models="using:Sortable.Avalonia.Demo.Models"
-    xmlns:sortable="clr-namespace:Sortable.Avalonia;assembly=Sortable.Avalonia"
-    xmlns:vm="using:Sortable.Avalonia.Demo.ViewModels.Demos"
-    xmlns:logmodels="using:Sortable.Avalonia.Demo.Models"
-    x:DataType="vm:VerticalListDemoViewModel"
-    mc:Ignorable="d">
+<UserControl x:Class="Sortable.Avalonia.Demo.Views.Demos.ListBoxDemoView" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:models="using:Sortable.Avalonia.Demo.Models" xmlns:sortable="clr-namespace:Sortable.Avalonia;assembly=Sortable.Avalonia" xmlns:vm="using:Sortable.Avalonia.Demo.ViewModels.Demos" xmlns:logmodels="using:Sortable.Avalonia.Demo.Models" x:DataType="vm:VerticalListDemoViewModel" mc:Ignorable="d" xmlns:ic="using:FluentIcons.Avalonia" xmlns:controls="using:Sortable.Avalonia.Demo.Views.Controls">
     <Design.DataContext>
         <vm:VerticalListDemoViewModel />
     </Design.DataContext>
-    <ScrollViewer>
-        <StackPanel Margin="24" Spacing="16">
-            <TextBlock FontSize="20" FontWeight="SemiBold" Text="ListBox Reordering Demo" />
-            <TextBlock
-                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                Text="Drag items inside a native Avalonia ListBox control using the grip handle (⋮). Clicking the text, checkboxes, or buttons will trigger selection and normal interactive behaviors."
-                TextWrapping="Wrap" />
+    <ScrollViewer Classes="page">
+        <StackPanel Classes="page">
+            <TextBlock Text="ListBox Reordering Demo" Classes="page-title" />
+            <TextBlock Text="Drag items inside a native Avalonia ListBox control using the grip handle. Clicking the text, checkboxes, or buttons will trigger selection and normal interactive behaviors." Classes="page-subtitle" />
             
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button Classes="accent" Command="{Binding SortSimpleListProgrammaticallyCommand}" Content="Escalate Last Item" />
@@ -27,14 +13,15 @@
                 <Button Command="{Binding LoadItemsCommand}" Content="Reset Queue" />
             </StackPanel>
             
-            <ListBox
-                MaxWidth="640"
-                HorizontalAlignment="Left"
-                sortable:Sortable.Sortable="True"
-                sortable:Sortable.AutoScroll="True"
-                sortable:Sortable.ReleaseCommand="{Binding ItemReleasedCommand}"
-                sortable:Sortable.UpdateCommand="{Binding ItemUpdatedCommand}"
-                ItemsSource="{Binding SimpleList}">
+            <ListBox MaxWidth="640" HorizontalAlignment="Left" Padding="0" Background="Transparent" BorderThickness="0" sortable:Sortable.Sortable="True" sortable:Sortable.AutoScroll="True" sortable:Sortable.ReleaseCommand="{Binding ItemReleasedCommand}" sortable:Sortable.UpdateCommand="{Binding ItemUpdatedCommand}" ItemsSource="{Binding SimpleList}">
+                <ListBox.Styles>
+                    <Style Selector="ListBoxItem">
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Margin" Value="0,0,0,8" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    </Style>
+                </ListBox.Styles>
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>
                         <StackPanel />
@@ -42,46 +29,22 @@
                 </ListBox.ItemsPanel>
                 <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="models:SortableItem">
-                        <Border
-                            sortable:Sortable.IsSortable="True"
-                            Background="Transparent"
-                            Cursor="Hand">
-                            <Grid ColumnDefinitions="36,4,*">
+                        <Border sortable:Sortable.IsSortable="True" Classes="item-card">
+                            <Grid ColumnDefinitions="Auto,*">
                                 <!-- Drag Handle -->
-                                <Border
-                                    Grid.Column="0"
-                                    Width="36"
-                                    sortable:Sortable.IsDragHandle="True"
-                                    Background="{DynamicResource SubtleFillColorSecondaryBrush}"
-                                    CornerRadius="5,0,0,5"
-                                    Cursor="SizeAll">
-                                    <TextBlock Text="⋮" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Border Grid.Column="0" Width="28" Height="28" Margin="10,8,0,8" VerticalAlignment="Center" sortable:Sortable.IsDragHandle="True" Background="{DynamicResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Cursor="SizeAll">
+                                    <ic:FluentIcon FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Icon="GridDots" IconVariant="Regular" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                 </Border>
-                                <Border
-                                    Grid.Column="1"
-                                    Background="{DynamicResource AccentFillColorDefaultBrush}" />
-                                <StackPanel Grid.Column="2" Margin="14,12,14,12" Spacing="8">
+                                
+                                <StackPanel Grid.Column="1" Margin="10,12,14,12" Spacing="8">
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                        <TextBlock
-                                            VerticalAlignment="Center"
-                                            FontWeight="SemiBold"
-                                            Text="{Binding Name}"
-                                            TextWrapping="Wrap" />
-                                        <Border
-                                            Grid.Column="1"
-                                            Padding="7,3"
-                                            VerticalAlignment="Center"
-                                            Background="{DynamicResource AccentFillColorDefaultBrush}"
-                                            CornerRadius="4">
-                                            <TextBlock
-                                                FontSize="11"
-                                                FontWeight="Bold"
-                                                Foreground="White"
-                                                Text="{Binding Tag}" />
+                                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" Classes="section-title" />
+                                        <Border Grid.Column="1" VerticalAlignment="Center" Classes="badge">
+                                            <TextBlock Text="{Binding Tag}" Classes="badge-text" />
                                         </Border>
                                     </Grid>
                                     <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-                                        <TextBox Text="{Binding Note, Mode=TwoWay}" PlaceholderText="Add execution note…" />
+                                        <TextBox Text="{Binding Note, Mode=TwoWay}" PlaceholderText="Add execution note..." />
                                         <CheckBox Grid.Column="1" Content="Done" IsChecked="{Binding Reviewed, Mode=TwoWay}" />
                                         <Button Grid.Column="2" Content="Open" />
                                     </Grid>
@@ -93,46 +56,7 @@
             </ListBox>
 
             <!-- Event Log Panel -->
-            <Border
-                Padding="12"
-                Background="{DynamicResource LayerFillColorDefaultBrush}"
-                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="8">
-                <StackPanel Spacing="8">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
-                            <TextBlock Text="⏱" FontSize="14" VerticalAlignment="Center" />
-                            <TextBlock FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Text="Event Log" />
-                        </StackPanel>
-                        <Button Grid.Column="1" Command="{Binding ClearEventLogCommand}" Content="Clear" />
-                    </Grid>
-                    <Border Height="1" Background="{DynamicResource CardStrokeColorDefaultBrush}" Opacity="0.5" />
-                    <ScrollViewer MaxHeight="130" VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding EventLog}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="logmodels:EventLogEntry">
-                                    <Grid ColumnDefinitions="55,20,*" ColumnSpacing="6" Margin="0,2">
-                                        <TextBlock
-                                            Grid.Column="0"
-                                            FontSize="11"
-                                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                            VerticalAlignment="Center"
-                                            Text="{Binding Time}" />
-                                        <TextBlock Grid.Column="1" FontSize="13" VerticalAlignment="Center" Text="{Binding Emoji}" />
-                                        <TextBlock
-                                            Grid.Column="2"
-                                            FontSize="12"
-                                            VerticalAlignment="Center"
-                                            Text="{Binding Message}"
-                                            TextWrapping="Wrap" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
-                </StackPanel>
-            </Border>
+            <controls:EventLogPanel />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

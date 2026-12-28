@@ -1,0 +1,115 @@
+<UserControl x:Class="Sortable.Avalonia.Demo.Views.Demos.GhostPanelDemoView" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:demo="using:Sortable.Avalonia.Demo" xmlns:logmodels="using:Sortable.Avalonia.Demo.Models" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:models="using:Sortable.Avalonia.Demo.Models" xmlns:sortable="clr-namespace:Sortable.Avalonia;assembly=Sortable.Avalonia" xmlns:vm="using:Sortable.Avalonia.Demo.ViewModels.Demos" x:DataType="vm:GhostPanelDemoViewModel" mc:Ignorable="d" xmlns:ic="using:FluentIcons.Avalonia" xmlns:controls="using:Sortable.Avalonia.Demo.Views.Controls">
+    <Design.DataContext>
+        <vm:GhostPanelDemoViewModel />
+    </Design.DataContext>
+
+    <UserControl.Resources>
+        <DataTemplate x:Key="SourceGhostTemplate" x:DataType="models:SortableItem">
+            <Border Padding="10,8" Background="{DynamicResource SubtleFillColorSecondaryBrush}" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" IsHitTestVisible="False">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <ic:FluentIcon VerticalAlignment="Center" FontSize="16" Icon="ArrowMove" IconVariant="Regular" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="MOVING" />
+                        <TextBlock FontSize="12" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+        <DataTemplate x:Key="DestinationGhostTemplate" x:DataType="models:SortableItem">
+            <Border Padding="10,8" Background="{DynamicResource SystemFillColorAttentionBackgroundBrush}" BorderBrush="{DynamicResource AccentFillColorDefaultBrush}" BorderThickness="1" CornerRadius="8" IsHitTestVisible="False">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <ic:FluentIcon VerticalAlignment="Center" FontSize="16" Icon="ArrowDown" IconVariant="Regular" Foreground="{DynamicResource AccentFillColorDefaultBrush}" />
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentFillColorDefaultBrush}" Text="DROP HERE" />
+                        <TextBlock FontSize="12" Opacity="0.85" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer Classes="page">
+        <StackPanel Classes="page">
+            <TextBlock Text="Ghost Panel Styling Demo" Classes="page-title" />
+            <TextBlock Text="Custom source and destination ghost templates, visibility toggles, and hiding the origin ghost when a single-item column drags over itself." Classes="page-subtitle" />
+            <controls:TipBanner Text="The neutral MOVING ghost marks the original slot. The accent DROP HERE ghost marks the destination. Drag the only item in Completed back over Completed to see the origin ghost stay hidden." />
+            <StackPanel Orientation="Horizontal" Spacing="16">
+                <CheckBox IsChecked="{Binding ShowSourceGhost, Mode=TwoWay}" Content="Show source ghost" />
+                <CheckBox IsChecked="{Binding ShowDestinationGhost, Mode=TwoWay}" Content="Show destination ghost" />
+                <CheckBox IsChecked="{Binding HideSingletonOriginGhost, Mode=TwoWay}" Content="Hide own origin ghost for single-item column" />
+            </StackPanel>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                <Border Grid.Column="0" Padding="10" Classes="panel">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8"><ic:FluentIcon VerticalAlignment="Center" FontSize="16" Icon="MailInbox" IconVariant="Regular" Foreground="{DynamicResource AccentFillColorDefaultBrush}" /><TextBlock Text="Intake" Classes="section-title" /></StackPanel>
+                        <ItemsControl sortable:Sortable.DropCommand="{Binding ItemDroppedCommand}" sortable:Sortable.Droppable="True" sortable:Sortable.Group="ghost-demo" sortable:Sortable.ReleaseCommand="{Binding ItemReleasedCommand}" sortable:Sortable.Sortable="True" sortable:Sortable.SourceGhostTemplate="{StaticResource SourceGhostTemplate}" sortable:Sortable.DestinationGhostTemplate="{StaticResource DestinationGhostTemplate}" sortable:Sortable.ShowSourceGhost="{Binding ShowSourceGhost}" sortable:Sortable.UpdateCommand="{Binding ItemUpdatedCommand}" ItemsSource="{Binding Intake}">
+                            <sortable:Sortable.ShowDestinationGhost>
+                                <MultiBinding Converter="{x:Static demo:GhostVisibilityConverter.Instance}">
+                                    <Binding Path="ShowDestinationGhost" />
+                                    <Binding Path="$self.(sortable:Sortable.IsDragSource)" />
+                                    <Binding Path="$self.ItemCount" />
+                                    <Binding Path="HideSingletonOriginGhost" />
+                                </MultiBinding>
+                            </sortable:Sortable.ShowDestinationGhost>
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="6" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:SortableItem">
+                                    <Border Padding="10,8" sortable:Sortable.IsDroppable="True" sortable:Sortable.IsSortable="True" Classes="item-card">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock FontSize="12" FontWeight="SemiBold" Text="{Binding Name}" />
+                                                <TextBlock Text="{Binding Note}" Classes="caption" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="12" Text="{Binding Tag}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Padding="10" Classes="panel">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8"><ic:FluentIcon VerticalAlignment="Center" FontSize="16" Icon="CheckmarkCircle" IconVariant="Regular" Foreground="{DynamicResource AccentFillColorDefaultBrush}" /><TextBlock Text="Completed (single item)" Classes="section-title" /></StackPanel>
+                        <ItemsControl sortable:Sortable.DropCommand="{Binding ItemDroppedCommand}" sortable:Sortable.Droppable="True" sortable:Sortable.Group="ghost-demo" sortable:Sortable.ReleaseCommand="{Binding ItemReleasedCommand}" sortable:Sortable.Sortable="True" sortable:Sortable.SourceGhostTemplate="{StaticResource SourceGhostTemplate}" sortable:Sortable.DestinationGhostTemplate="{StaticResource DestinationGhostTemplate}" sortable:Sortable.ShowSourceGhost="{Binding ShowSourceGhost}" sortable:Sortable.UpdateCommand="{Binding ItemUpdatedCommand}" ItemsSource="{Binding Completed}">
+                            <sortable:Sortable.ShowDestinationGhost>
+                                <MultiBinding Converter="{x:Static demo:GhostVisibilityConverter.Instance}">
+                                    <Binding Path="ShowDestinationGhost" />
+                                    <Binding Path="$self.(sortable:Sortable.IsDragSource)" />
+                                    <Binding Path="$self.ItemCount" />
+                                    <Binding Path="HideSingletonOriginGhost" />
+                                </MultiBinding>
+                            </sortable:Sortable.ShowDestinationGhost>
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="6" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:SortableItem">
+                                    <Border Padding="10,8" sortable:Sortable.IsDroppable="True" sortable:Sortable.IsSortable="True" Classes="item-card">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock FontSize="12" FontWeight="SemiBold" Text="{Binding Name}" />
+                                                <TextBlock Text="{Binding Note}" Classes="caption" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="12" Text="{Binding Tag}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <controls:EventLogPanel />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

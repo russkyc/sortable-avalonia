@@ -13,8 +13,8 @@
         <RepositoryUrl>https://github.com/russkyc/sortable-avalonia</RepositoryUrl>
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
         <PackageId>Sortable.Avalonia</PackageId>
-        <Version>2.4.1</Version>
-        <PackageReleaseNotes>Fixed inconsistent touch drag behavior</PackageReleaseNotes>
+        <Version>2.5.0</Version>
+        <PackageReleaseNotes>Virtualizing panel support, ghost panel customization, Avalonia 12.2.2 Fluent2 demos, and headless test suite</PackageReleaseNotes>
         <PackageIcon>icon.png</PackageIcon>
     </PropertyGroup>
 

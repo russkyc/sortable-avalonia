@@ -25,6 +25,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Sortable.Avalonia.Demo.Models;
 
+using FluentIcons.Common;
+
 namespace Sortable.Avalonia.Demo.ViewModels.Demos;
 
 public partial class UniformGridSwapDemoViewModel : DemoViewModelBase
@@ -32,28 +34,28 @@ public partial class UniformGridSwapDemoViewModel : DemoViewModelBase
     [ObservableProperty]
     private ObservableCollection<SortableItem> _gridSwapItems =
     [
-        new SortableItem("Auth Service")         { Tag = "🔑", Note = "Handles SSO / OAuth" },
-        new SortableItem("Payment API")          { Tag = "💳", Note = "Stripe / billing gateway" },
-        new SortableItem("Search Engine")        { Tag = "🔍", Note = "Full-text · Elasticsearch" },
-        new SortableItem("Notification Worker")  { Tag = "🔔", Note = "Email, SMS & push" },
-        new SortableItem("Data Warehouse")       { Tag = "🗄",  Note = "Analytics pipeline" },
-        new SortableItem("Feature Flags")        { Tag = "🚩", Note = "Runtime config service" },
-        new SortableItem("File Storage")         { Tag = "📁", Note = "S3-compatible blob store" },
-        new SortableItem("Admin Portal")         { Tag = "🖥",  Note = "Internal back-office" },
-    ];
+        new SortableItem("Auth Service") { Icon = Icon.ShieldLock, Note = "Handles SSO / OAuth" },
+        new SortableItem("Payment API")  { Icon = Icon.Payment, Note = "Stripe / billing gateway" },
+        new SortableItem("Search Engine")  { Icon = Icon.Search, Note = "Full-text - Elasticsearch" },
+        new SortableItem("Notification Worker")  { Icon = Icon.Megaphone, Note = "Email, SMS & push" },
+        new SortableItem("Data Warehouse") { Icon = Icon.Database,  Note = "Analytics pipeline" },
+        new SortableItem("Feature Flags")  { Icon = Icon.ToggleLeft, Note = "Runtime config service" },
+        new SortableItem("File Storage") { Icon = Icon.Folder, Note = "S3-compatible blob store" },
+        new SortableItem("Admin Portal") { Icon = Icon.Window,  Note = "Internal back-office" },
+  ];
 
     [RelayCommand]
     private void OnSwapGridItems()
     {
         if (GridSwapItems.Count >= 2)
-            LogEvent("🔄", $"Swapped '{GridSwapItems[0].Name}' ↔ '{GridSwapItems[^1].Name}' (programmatic)");
+            LogEvent(Icon.ArrowSwap, $"Swapped '{GridSwapItems[0].Name}'  '{GridSwapItems[^1].Name}' (programmatic)");
         SwapFirstAndLast(GridSwapItems);
     }
 
     [RelayCommand]
     private void OnRandomizeGridSwap()
     {
-        LogEvent("🔀", "Service grid randomized");
+        LogEvent(Icon.ArrowShuffle, "Service grid randomized");
         SwapRandomItems(GridSwapItems);
     }
 }

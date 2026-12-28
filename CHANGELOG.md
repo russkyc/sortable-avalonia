@@ -5,6 +5,27 @@ All notable changes to **Sortable.Avalonia** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.0] - 2026-12-29
+
+### Added
+
+- **Virtualizing panel support**: sorting and cross-collection transfers now work with realized-container panels such as `VirtualizingStackPanel` and the default virtualized `ListBox` (issue [#26](https://github.com/russkyc/sortable-avalonia/issues/26)). Drag state uses absolute item indices, survives container recycling, transfers pointer capture to the owning `ItemsControl`, and handles auto-scroll and drops beyond the realized range.
+- **Ghost panel customization** (issue [#20](https://github.com/russkyc/sortable-avalonia/issues/20)): new attached properties `SourceGhostTemplate`, `DestinationGhostTemplate`, `ShowSourceGhost`, `ShowDestinationGhost`, and `IsDragSource` state for styling and conditionally hiding source/destination ghosts.
+- Headless UI test project `Sortable.Avalonia.Tests` covering virtualization, ghost templates/visibility, cross-collection transfers, and non-virtualized regressions.
+- Demo scenarios: **Virtualized ListBox (1,000)** and **Ghost Panel Styling**.
+
+### Changed
+
+- Migrated demo to Avalonia 12.2.2 and `Avalonia.Themes.Fluent2`, removing custom Fluent color overrides.
+- Restyled all demos with shared Fluent styles, reusable `TipBanner` and `EventLogPanel` controls, and `FluentIcons.Avalonia` icons instead of emoji/glyph icons. Demo text is plain ASCII with no emojis.
+- Demo package now uses `FluentIcons.Avalonia` 2.1.348.
+
+### Fixed
+
+- Virtualized drag crashes when dragging beyond realized containers; original source index is now preserved through closure/recycling.
+- Cross-collection drop no longer re-derives the source index with `IndexOf` on duplicate-valued items.
+- Release events report the original source index after cross-collection drags.
+
 ## [2.4.1] - 2026-11-04
 
 ### Fixed
@@ -69,6 +90,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Breaking:** `AnimationDuration` now uses `TimeSpan` instead of `int` milliseconds. Update XAML and code to use TimeSpan format (for example, `0:0:0.500`).
 
+[2.5.0]: https://github.com/russkyc/sortable-avalonia/compare/v2.4.1...v2.5.0
 [2.4.1]: https://github.com/russkyc/sortable-avalonia/compare/v2.4.0...v2.4.1
 [2.4.0]: https://github.com/russkyc/sortable-avalonia/compare/v2.3.1...v2.4.0
 [2.3.1]: https://github.com/russkyc/sortable-avalonia/compare/v2.3.0...v2.3.1

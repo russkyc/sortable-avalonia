@@ -25,6 +25,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Sortable.Avalonia.Demo.Models;
 
+using FluentIcons.Common;
+
 namespace Sortable.Avalonia.Demo.ViewModels.Demos;
 
 public partial class SwapModeDemoViewModel : DemoViewModelBase
@@ -32,26 +34,26 @@ public partial class SwapModeDemoViewModel : DemoViewModelBase
     [ObservableProperty]
     private ObservableCollection<SortableItem> _swapModeItems =
     [
-        new SortableItem("Alex Chen")    { Tag = "AC", Note = "Backend · Mon–Wed · @alexc" },
-        new SortableItem("Jordan Lee")   { Tag = "JL", Note = "Frontend · Tue–Thu · @jlee" },
-        new SortableItem("Sam Rivera")   { Tag = "SR", Note = "Infra · Wed–Fri · @srivera" },
-        new SortableItem("Morgan Kim")   { Tag = "MK", Note = "Data · Thu–Sat · @mkim" },
-        new SortableItem("Casey Park")   { Tag = "CP", Note = "Security · Fri–Sun · @cpark" },
-        new SortableItem("Drew Taylor")  { Tag = "DT", Note = "Platform · Sat–Mon · @dtaylor" },
-    ];
+        new SortableItem("Alex Chen")  { Tag = "AC", Note = "Backend - MonWed - @alexc" },
+        new SortableItem("Jordan Lee") { Tag = "JL", Note = "Frontend - TueThu - @jlee" },
+        new SortableItem("Sam Rivera") { Tag = "SR", Note = "Infra - WedFri - @srivera" },
+        new SortableItem("Morgan Kim") { Tag = "MK", Note = "Data - ThuSat - @mkim" },
+        new SortableItem("Casey Park") { Tag = "CP", Note = "Security - FriSun - @cpark" },
+        new SortableItem("Drew Taylor")  { Tag = "DT", Note = "Platform - SatMon - @dtaylor" },
+  ];
 
     [RelayCommand]
     private void OnSwapModeItemsProgrammatically()
     {
         if (SwapModeItems.Count >= 2)
-            LogEvent("🔄", $"Swapped '{SwapModeItems[0].Name}' ↔ '{SwapModeItems[^1].Name}' on-call slots");
+            LogEvent(Icon.ArrowSwap, $"Swapped '{SwapModeItems[0].Name}'  '{SwapModeItems[^1].Name}' on-call slots");
         SwapFirstAndLast(SwapModeItems);
     }
 
     [RelayCommand]
     private void OnRandomizeSwapMode()
     {
-        LogEvent("🔀", "On-call roster randomized");
+        LogEvent(Icon.ArrowShuffle, "On-call roster randomized");
         SwapRandomItems(SwapModeItems);
     }
 }

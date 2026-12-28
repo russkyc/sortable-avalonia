@@ -24,6 +24,8 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Sortable.Avalonia.Demo.Models;
 
+using FluentIcons.Common;
+
 namespace Sortable.Avalonia.Demo.ViewModels.Demos;
 
 public partial class DisabledItemsDemoViewModel : DemoViewModelBase
@@ -31,11 +33,11 @@ public partial class DisabledItemsDemoViewModel : DemoViewModelBase
     [ObservableProperty]
     private ObservableCollection<SortableItem> _mixedSortableList =
     [
-        new SortableItem("Deploy API hotfix to staging")        { Tag = "⚡", Note = "Platform · Ready to deploy" },
-        new SortableItem("Approve vendor invoice #12931")       { Tag = "📋", Note = "Finance · Awaiting review" },
-        new SortableItem("CFO sign-off pending", false)         { Tag = "🔒", Note = "Finance · Change freeze" },
-        new SortableItem("Rotate database credentials")         { Tag = "🔑", Note = "Security · Overdue 2 days" },
-        new SortableItem("Change freeze window active", false)  { Tag = "🔒", Note = "Ops · Until Dec 31" },
-        new SortableItem("Update support playbook")             { Tag = "📘", Note = "CS · Q4 refresh due" },
-    ];
+        new SortableItem("Deploy API hotfix to staging")  { Icon = Icon.Rocket, Note = "Platform - Ready to deploy" },
+        new SortableItem("Approve vendor invoice #12931") { Icon = Icon.Payment, Note = "Finance - Awaiting review" },
+        new SortableItem("CFO sign-off pending", false) { Icon = Icon.LockClosed, Note = "Finance - Change freeze" },
+        new SortableItem("Rotate database credentials") { Icon = Icon.Key, Note = "Security - Overdue 2 days" },
+        new SortableItem("Change freeze window active", false)  { Icon = Icon.LockClosed, Note = "Ops - Until Dec 31" },
+        new SortableItem("Update support playbook")   { Icon = Icon.BookOpen, Note = "CS - Q4 refresh due" },
+  ];
 }

@@ -15,6 +15,7 @@
         <PackageReference Include="Avalonia" Version="12.2.2" />
         <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
         <PackageReference Include="Avalonia.Themes.Fluent2" Version="12.2.2" />
+        <PackageReference Include="FluentIcons.Avalonia" Version="2.1.348" />
         <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
         <PackageReference Include="Tmds.DBus.Protocol" Version="0.95.2" />

@@ -1,4 +1,4 @@
-﻿// MIT License
+// MIT License
 // 
 // Copyright (c) 2026 Russell Camo (russkyc)
 // 
@@ -25,6 +25,8 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Sortable.Avalonia.Demo.Models;
+
+using FluentIcons.Common;
 
 namespace Sortable.Avalonia.Demo.ViewModels.Demos;
 

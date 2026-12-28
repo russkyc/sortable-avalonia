@@ -25,6 +25,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Sortable.Avalonia.Demo.Models;
 
+using FluentIcons.Common;
+
 namespace Sortable.Avalonia.Demo.ViewModels.Demos;
 
 public partial class HorizontalStackDemoViewModel : DemoViewModelBase
@@ -32,33 +34,33 @@ public partial class HorizontalStackDemoViewModel : DemoViewModelBase
     [ObservableProperty]
     private ObservableCollection<SortableItem> _horizontalItems =
     [
-        new SortableItem("Ideas")       { Tag = "💡", Note = "34 items" },
-        new SortableItem("Backlog")     { Tag = "📋", Note = "67 items" },
-        new SortableItem("In Progress") { Tag = "⚙",  Note = "8 active" },
-        new SortableItem("In Review")   { Tag = "👁",  Note = "4 open PRs" },
-        new SortableItem("Staging")     { Tag = "🚀", Note = "2 queued" },
-        new SortableItem("Released")    { Tag = "✅", Note = "142 shipped" },
-    ];
+        new SortableItem("Ideas") { Icon = Icon.Lightbulb, Note = "34 items" },
+        new SortableItem("Backlog") { Icon = Icon.AppsList, Note = "67 items" },
+        new SortableItem("In Progress") { Icon = Icon.ArrowSync,  Note = "8 active" },
+        new SortableItem("In Review") { Icon = Icon.DocumentSearch,  Note = "4 open PRs" },
+        new SortableItem("Staging") { Icon = Icon.ArrowUpload, Note = "2 queued" },
+        new SortableItem("Released")  { Icon = Icon.CheckmarkCircle, Note = "142 shipped" },
+  ];
 
     [RelayCommand]
     private void OnItemRelease(SortableReleaseEventArgs e)
     {
-        if (e.Item is not  SortableItem item) return;
-        LogEvent("ℹ️", $"'{item.Name}' released without dropping");
+        if (e.Item is not SortableItem item) return;
+        LogEvent(Icon.ArrowExport, $"'{item.Name}' released without dropping");
     }
 
     [RelayCommand]
     private void OnSortHorizontalItemsProgrammatically()
     {
         if (HorizontalItems.Count > 0)
-            LogEvent("⬅", $"Moved '{HorizontalItems[^1].Name}' to front");
+            LogEvent(Icon.ArrowUp, $"Moved '{HorizontalItems[^1].Name}' to front");
         RotateLastItemToFront(HorizontalItems);
     }
 
     [RelayCommand]
     private void OnRandomizeHorizontalItems()
     {
-        LogEvent("🔀", "Pipeline stages shuffled");
+        LogEvent(Icon.ArrowShuffle, "Pipeline stages shuffled");
         ShuffleCollection(HorizontalItems);
     }
 }

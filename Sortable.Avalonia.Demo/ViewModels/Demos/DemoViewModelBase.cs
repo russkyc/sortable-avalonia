@@ -1,4 +1,4 @@
-﻿// MIT License
+// MIT License
 // 
 // Copyright (c) 2026 Russell Camo (russkyc)
 // 
@@ -24,6 +24,7 @@ using System;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using FluentIcons.Common;
 using Sortable.Avalonia.Demo.Models;
 
 namespace Sortable.Avalonia.Demo.ViewModels.Demos;
@@ -42,15 +43,15 @@ public abstract partial class DemoViewModelBase : ViewModelBase
         if (!updated) return;
 
         if (e.Item is SortableItem item)
-            LogEvent("↕", $"'{item.Name}' moved from position {e.OldIndex + 1} → {e.NewIndex + 1}");
+            LogEvent(Icon.ArrowSort, $"'{item.Name}' moved from position {e.OldIndex + 1} to {e.NewIndex + 1}");
     }
 
     [RelayCommand]
     private void ClearEventLog() => EventLog.Clear();
 
-    protected void LogEvent(string emoji, string message)
+    protected void LogEvent(Icon icon, string message)
     {
-        EventLog.Insert(0, new EventLogEntry(emoji, message, DateTime.Now.ToString("HH:mm:ss")));
+        EventLog.Insert(0, new EventLogEntry(icon, message, DateTime.Now.ToString("HH:mm:ss")));
         while (EventLog.Count > MaxLogEntries)
             EventLog.RemoveAt(EventLog.Count - 1);
     }

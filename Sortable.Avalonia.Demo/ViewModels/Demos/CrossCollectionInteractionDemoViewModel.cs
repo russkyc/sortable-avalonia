@@ -1,4 +1,4 @@
-﻿// MIT License
+// MIT License
 // 
 // Copyright (c) 2026 Russell Camo (russkyc)
 // 
@@ -26,6 +26,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Sortable.Avalonia.Demo.Models;
 
+using FluentIcons.Common;
+
 namespace Sortable.Avalonia.Demo.ViewModels.Demos;
 
 public partial class CrossCollectionInteractionDemoViewModel : DemoViewModelBase
@@ -35,17 +37,17 @@ public partial class CrossCollectionInteractionDemoViewModel : DemoViewModelBase
     [ObservableProperty]
     private ObservableCollection<SortableItem> _intake =
     [
-        new SortableItem("SSO timeout after MFA challenge")         { Tag = "📥", Note = "Reported by 3 enterprise tenants" },
-        new SortableItem("API 429 spikes in EU region")             { Tag = "📥", Note = "Rate-limit config suspected" },
-        new SortableItem("Intermittent webhook retries overloading") { Tag = "📥", Note = "Retry storm on staging env" },
-    ];
+        new SortableItem("SSO timeout after MFA challenge") { Icon = Icon.AlertUrgent, Note = "Reported by 3 enterprise tenants" },
+        new SortableItem("API 429 spikes in EU region")   { Icon = Icon.AlertUrgent, Note = "Rate-limit config suspected" },
+        new SortableItem("Intermittent webhook retries overloading") { Icon = Icon.AlertUrgent, Note = "Retry storm on staging env" },
+  ];
 
     [ObservableProperty]
     private ObservableCollection<SortableItem> _resolution =
     [
-        new SortableItem("Patch window approval confirmed") { Tag = "✅", Note = "Change board approved Fri 22:00" },
-        new SortableItem("Incident timeline published")    { Tag = "✅", Note = "Shared with CS and stakeholders" },
-    ];
+        new SortableItem("Patch window approval confirmed") { Icon = Icon.CheckmarkCircle, Note = "Change board approved Fri 22:00" },
+        new SortableItem("Incident timeline published")  { Icon = Icon.CheckmarkCircle, Note = "Shared with CS and stakeholders" },
+  ];
 
     [RelayCommand]
     private void OnItemDropped(SortableDropEventArgs e)
@@ -56,21 +58,21 @@ public partial class CrossCollectionInteractionDemoViewModel : DemoViewModelBase
         e.TransferMode = SortableTransferMode.Move;
         var isToResolution = ReferenceEquals(e.TargetCollection, Resolution);
         if (TryApplyDropMutation(e))
-            LogEvent(isToResolution ? "✅" : "📥",
-                $"'{item.Name}' moved to {(isToResolution ? "Resolved" : "Intake")} (drag)");
+            LogEvent(isToResolution ? Icon.ArrowRight : Icon.ArrowUndo,
+            $"'{item.Name}' moved to {(isToResolution ? "Resolved" : "Intake")} (drag)");
     }
 
     [RelayCommand]
     private void OnItemReleased(SortableReleaseEventArgs e)
     {
-        LogEvent("ℹ️", $"'{e.Item}' released without dropping");
+        LogEvent(Icon.ArrowExport, $"'{e.Item}' released without dropping");
     }
 
     [RelayCommand]
     private void MoveTopIntakeToResolution()
     {
         if (Intake.Count == 0) return;
-        LogEvent("✅", $"'{Intake[0].Name}' resolved (programmatic)");
+        LogEvent(Icon.CheckmarkCircle, $"'{Intake[0].Name}' resolved (programmatic)");
         MoveTopItem(Intake, Resolution);
     }
 
@@ -78,7 +80,7 @@ public partial class CrossCollectionInteractionDemoViewModel : DemoViewModelBase
     private void MoveTopResolutionToIntake()
     {
         if (Resolution.Count == 0) return;
-        LogEvent("📥", $"'{Resolution[0].Name}' re-opened (programmatic)");
+        LogEvent(Icon.ArrowCounterclockwise, $"'{Resolution[0].Name}' re-opened (programmatic)");
         MoveTopItem(Resolution, Intake);
     }
 
@@ -89,13 +91,13 @@ public partial class CrossCollectionInteractionDemoViewModel : DemoViewModelBase
         if (moveAToB)
         {
             if (Intake.Count == 0) return;
-            LogEvent("✅", $"'{Intake[0].Name}' resolved (random)");
+            LogEvent(Icon.CheckmarkCircle, $"'{Intake[0].Name}' resolved (random)");
             MoveTopItem(Intake, Resolution);
         }
         else
         {
             if (Resolution.Count == 0) return;
-            LogEvent("📥", $"'{Resolution[0].Name}' re-opened (random)");
+            LogEvent(Icon.ArrowCounterclockwise, $"'{Resolution[0].Name}' re-opened (random)");
             MoveTopItem(Resolution, Intake);
         }
     }

@@ -1,4 +1,4 @@
-﻿// MIT License
+// MIT License
 // 
 // Copyright (c) 2026 Russell Camo (russkyc)
 // 
@@ -21,6 +21,7 @@
 // SOFTWARE.
 
 using CommunityToolkit.Mvvm.ComponentModel;
+using FluentIcons.Common;
 
 namespace Sortable.Avalonia.Demo.Models;
 
@@ -28,7 +29,7 @@ public partial class SortableItem : ObservableObject
 {
     [ObservableProperty]
     private string _name;
-    
+
     [ObservableProperty]
     private bool _sortable;
 
@@ -41,9 +42,13 @@ public partial class SortableItem : ObservableObject
     [ObservableProperty]
     private string _note = string.Empty;
 
-    /// <summary>Short label displayed as a badge (emoji, priority, type, duration, initials, etc.)</summary>
+    /// <summary>Short text label displayed as a badge (priority, type, duration, initials, etc.)</summary>
     [ObservableProperty]
     private string _tag = string.Empty;
+
+    /// <summary>Fluent icon shown on icon-first cards.</summary>
+    [ObservableProperty]
+    private Icon _icon = Icon.Document;
 
     public SortableItem(string name, bool sortable = true, bool droppable = true)
     {

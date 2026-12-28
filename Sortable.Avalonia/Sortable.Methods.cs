@@ -62,6 +62,31 @@ public partial class Sortable
         UpdateProgrammaticAnimationTracking(itemsControl);
     }
 
+    private static void HandleGhostPropertyChanged(ItemsControl itemsControl, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (!_isDragging)
+        {
+            return;
+        }
+
+        if (ReferenceEquals(itemsControl, _currentItemsControl))
+        {
+            if (ReferenceEquals(_sourceCollection, _targetCollection))
+            {
+                UpdateSameCollectionPlaceholder();
+            }
+            else
+            {
+                UpdateCrossCollectionPlaceholder();
+            }
+        }
+
+        if (ReferenceEquals(itemsControl, _originalItemsControl))
+        {
+            UpdateSourceGhost();
+        }
+    }
+
     private static void UpdateProgrammaticAnimationTracking(ItemsControl itemsControl)
     {
         if (ShouldTrackProgrammaticAnimations(itemsControl))
@@ -669,8 +694,11 @@ public partial class Sortable
         if (itemsControl == null) return;
 
         var container = FindItemContainer(itemsControl, control);
-        var panel = container?.FindAncestorOfType<Panel>();
+        var panel = container?.FindAncestorOfType<Panel>() ?? itemsControl.ItemsPanelRoot;
         if (panel == null || container == null) return;
+
+        var containerIndex = itemsControl.IndexFromContainer(container);
+        if (containerIndex < 0) return;
 
         if (!CanStartDragFromPointerOrigin(control, e))
         {
@@ -689,22 +717,94 @@ public partial class Sortable
         _sourceCollection = itemsControl.ItemsSource as IList;
         _targetCollection = _sourceCollection;
         _sourceGroup = GetGroup(itemsControl); // Get group from ItemsControl
+        _dragTopLevel = TopLevel.GetTopLevel(control);
+        _dragElementSize = container.Bounds.Size;
 
         CacheLayoutSlots(panel, container, itemsControl);
 
-        if (itemsControl is SelectingItemsControl selectingItemsControl)
+        if (itemsControl is SelectingItemsControl selectingItemsControl && _originalIndex >= 0)
         {
-            var index = LogicalChildren.IndexOf(container);
-            if (index != -1)
-            {
-                selectingItemsControl.SelectedIndex = index;
-            }
+            selectingItemsControl.SelectedIndex = _originalIndex;
         }
 
         e.PreventGestureRecognition();
         _activePointer = e.Pointer;
-        e.Pointer.Capture(control);
+        AttachActivePointerHandlers(itemsControl);
+        SubscribeContainerClearing(itemsControl);
+        e.Pointer.Capture(itemsControl);
         e.Handled = true;
+    }
+
+    private static void AttachActivePointerHandlers(ItemsControl itemsControl)
+    {
+        itemsControl.PointerMoved -= OnPointerMoved;
+        itemsControl.PointerReleased -= OnPointerReleased;
+        itemsControl.PointerCaptureLost -= OnPointerCaptureLost;
+        itemsControl.PointerMoved += OnPointerMoved;
+        itemsControl.PointerReleased += OnPointerReleased;
+        itemsControl.PointerCaptureLost += OnPointerCaptureLost;
+        _activePointerOwner = itemsControl;
+    }
+
+    private static void DetachActivePointerHandlers()
+    {
+        var owner = _activePointerOwner;
+        _activePointerOwner = null;
+        if (owner == null)
+        {
+            return;
+        }
+
+        owner.PointerMoved -= OnPointerMoved;
+        owner.PointerReleased -= OnPointerReleased;
+        owner.PointerCaptureLost -= OnPointerCaptureLost;
+    }
+
+    private static void SubscribeContainerClearing(ItemsControl itemsControl)
+    {
+        if (DragClearingSubscriptions.Contains(itemsControl))
+        {
+            return;
+        }
+
+        itemsControl.ContainerClearing += OnActiveContainerClearing;
+        DragClearingSubscriptions.Add(itemsControl);
+    }
+
+    private static void OnActiveContainerClearing(object? sender, ContainerClearingEventArgs e)
+    {
+        if (!_isPressed)
+        {
+            return;
+        }
+
+        if (e.Container is Control container)
+        {
+            DetachPreviewVisuals(container);
+            if (_draggedElement != null &&
+                (ReferenceEquals(container, _draggedElement) ||
+                 container.GetVisualDescendants().OfType<Control>().Any(c => ReferenceEquals(c, _draggedElement))))
+            {
+                DetachPreviewVisuals(_draggedElement);
+            }
+        }
+    }
+
+    private static void DetachPreviewVisuals(Control control)
+    {
+        control.Transitions = null;
+        control.RenderTransform = TransformOperations.Parse("none");
+        control.Opacity = 1.0;
+        control.ZIndex = 0;
+    }
+
+    private static void UnsubscribeContainerClearing()
+    {
+        foreach (var itemsControl in DragClearingSubscriptions)
+        {
+            itemsControl.ContainerClearing -= OnActiveContainerClearing;
+        }
+        DragClearingSubscriptions.Clear();
     }
 
     private static bool CanStartDragFromPointerOrigin(Control dragRoot, PointerPressedEventArgs e)
@@ -740,23 +840,93 @@ public partial class Sortable
 
     private static void CacheLayoutSlots(Panel panel, Control container, ItemsControl itemsControl)
     {
-        LogicalChildren.Clear();
-        SlotBounds.Clear();
+        RefreshRealizedSlots(itemsControl);
 
-        foreach (var child in panel.Children)
-        {
-            if (child is Control c && itemsControl.IndexFromContainer(c) != -1)
-            {
-                LogicalChildren.Add(c);
-                SlotBounds.Add(c.Bounds);
-            }
-        }
-
-        _originalIndex = LogicalChildren.IndexOf(container);
+        _originalIndex = itemsControl.IndexFromContainer(container);
         _originalSourceIndex = _originalIndex;
         _currentIndex = _originalIndex;
         _currentPanel = panel;
         _draggedData = GetDraggedData(container, itemsControl);
+    }
+
+    private static void RefreshRealizedSlots(ItemsControl? itemsControl)
+    {
+        LogicalChildren.Clear();
+        SlotBounds.Clear();
+        RealizedIndices.Clear();
+
+        if (itemsControl?.ItemsPanelRoot is not Panel panel)
+        {
+            return;
+        }
+
+        var entries = new List<(int Index, Control Control)>();
+        foreach (var child in panel.Children)
+        {
+            if (child is Control control)
+            {
+                var index = itemsControl.IndexFromContainer(control);
+                if (index >= 0)
+                {
+                    entries.Add((index, control));
+                }
+            }
+        }
+
+        entries.Sort((a, b) => a.Index.CompareTo(b.Index));
+
+        foreach (var entry in entries)
+        {
+            RealizedIndices.Add(entry.Index);
+            LogicalChildren.Add(entry.Control);
+            SlotBounds.Add(entry.Control.Bounds);
+        }
+    }
+
+    private static int GetItemCount(ItemsControl? itemsControl)
+    {
+        if (itemsControl != null)
+        {
+            return itemsControl.ItemCount;
+        }
+
+        return _currentItemsControl?.ItemCount ?? _sourceCollection?.Count ?? 0;
+    }
+
+    private static int GetRealizedPosition(int itemIndex)
+    {
+        for (var i = 0; i < RealizedIndices.Count; i++)
+        {
+            if (RealizedIndices[i] == itemIndex)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private static bool TryGetSlotForItemIndex(int itemIndex, out Rect bounds)
+    {
+        var position = GetRealizedPosition(itemIndex);
+        if (position >= 0)
+        {
+            bounds = SlotBounds[position];
+            return true;
+        }
+
+        bounds = default;
+        return false;
+    }
+
+    private static int RealizedPositionToInsertionIndex(int realizedPosition)
+    {
+        if (realizedPosition < RealizedIndices.Count)
+        {
+            return RealizedIndices[realizedPosition];
+        }
+
+        return RealizedIndices.Count > 0 ? RealizedIndices[^1] + 1 : 0;
     }
 
     private static object? GetDraggedData(Control container, ItemsControl itemsControl)
@@ -890,8 +1060,9 @@ public partial class Sortable
         // capture the pointer mid-drag and the control stops receiving PointerMoved.
         e.PreventGestureRecognition();
 
-        var topLevel = TopLevel.GetTopLevel(_draggedElement);
+        var topLevel = _dragTopLevel ?? TopLevel.GetTopLevel(_draggedElement);
         if (topLevel == null) return;
+        _dragTopLevel = topLevel;
 
         var currentTopLevelPos = e.GetPosition(topLevel);
         _lastPointerPositionInTopLevel = currentTopLevelPos;
@@ -899,14 +1070,15 @@ public partial class Sortable
         if (!_isDragging)
         {
             var container = _currentItemsControl != null ? FindItemContainer(_currentItemsControl, _draggedElement) : null;
-            var panel = container?.FindAncestorOfType<Panel>();
-            if (panel == null || container == null) return;
+            var panel = container?.FindAncestorOfType<Panel>() ?? _currentPanel ?? _currentItemsControl?.ItemsPanelRoot;
+            if (panel == null) return;
 
             var currentPanelPos = e.GetPosition(panel);
             var distance = Point.Distance(currentPanelPos, _dragStartPoint);
             if (distance > 5)
             {
                 _isDragging = true;
+                SetIsDragSource(_originalItemsControl, true);
 
                 // Create drag overlay
                 CreateDragOverlay(_draggedElement, topLevel, currentTopLevelPos);
@@ -935,7 +1107,7 @@ public partial class Sortable
         TrackHoveredItemsControl(e);
 
         // Update drag proxy position in TopLevel coordinates
-        var topLevel = TopLevel.GetTopLevel(_draggedElement);
+        var topLevel = _dragTopLevel ?? TopLevel.GetTopLevel(_draggedElement);
         if (topLevel != null && _dragProxy != null)
         {
             var left = SnapToDevicePixels(_lastPointerPositionInTopLevel.X + _dragProxyOffset.X, topLevel.RenderScaling);
@@ -959,33 +1131,24 @@ public partial class Sortable
         }
 
         _currentPanel = activePanel;
+        RefreshRealizedSlots(_currentItemsControl);
 
-        // --- FIX: Always refresh LogicalChildren and SlotBounds before preview update ---
-        LogicalChildren.Clear();
-        SlotBounds.Clear();
-        foreach (var child in activePanel.Children)
-        {
-            if (child is Control c && _currentItemsControl != null && _currentItemsControl.IndexFromContainer(c) != -1)
-            {
-                LogicalChildren.Add(c);
-                SlotBounds.Add(c.Bounds);
-            }
-        }
+        var itemCount = GetItemCount(_currentItemsControl);
+        bool isCrossCollection = !ReferenceEquals(_sourceCollection, _targetCollection);
 
-        var container = _currentItemsControl != null ? FindItemContainer(_currentItemsControl, _draggedElement) : null;
-        // --- FIX: Recalculate _originalIndex to match the current index of the grabbed container ---
-        _originalIndex = container != null ? LogicalChildren.IndexOf(container) : -1;
-
-        // Handle empty collections or dropping at the end
+        // Handle empty collections or temporarily unrealized content.
         if (LogicalChildren.Count == 0)
         {
-            _currentIndex = 0;
-            UpdateCrossCollectionPlaceholder();
+            if (itemCount == 0)
+            {
+                _currentIndex = 0;
+                UpdateCrossCollectionPlaceholder();
+            }
+            UpdateSourceGhost();
             return;
         }
 
         int hoverIndex;
-        bool isCrossCollection = !ReferenceEquals(_sourceCollection, _targetCollection);
 
         if (isCrossCollection)
         {
@@ -994,7 +1157,7 @@ public partial class Sortable
             {
                 var currentPosition = GetPosition(e, activePanel, topLevel);
                 hoverIndex = FindClosestSlot(currentPosition, includeTerminalSlot: true);
-                hoverIndex = Math.Max(0, Math.Min(hoverIndex, LogicalChildren.Count));
+                hoverIndex = Math.Clamp(hoverIndex, 0, itemCount);
 
                 if (hoverIndex != _currentIndex)
                 {
@@ -1005,8 +1168,6 @@ public partial class Sortable
         }
         else
         {
-            if (container == null) return;
-
             // Same collection - only allow reordering if IsSortable is enabled
             if (!_isSortableOnly)
             {
@@ -1028,8 +1189,7 @@ public partial class Sortable
                 // not an insertion gap (0..Count). Gap semantics make a card move
                 // one place too far as soon as its center crosses the target midpoint.
                 hoverIndex = FindClosestSlot(draggedCenter, includeTerminalSlot: false);
-
-                hoverIndex = Math.Max(0, Math.Min(hoverIndex, LogicalChildren.Count));
+                hoverIndex = Math.Clamp(hoverIndex, 0, Math.Max(0, itemCount - 1));
 
                 if (hoverIndex != _currentIndex)
                 {
@@ -1049,6 +1209,8 @@ public partial class Sortable
             HideCrossCollectionPlaceholder();
             UpdateSameCollectionPlaceholder();
         }
+
+        UpdateSourceGhost();
     }
 
     private static Point GetDragProxyCenter(Visual relativeTo, TopLevel topLevel)
@@ -1074,7 +1236,7 @@ public partial class Sortable
 
     private static void TrackHoveredItemsControl(PointerEventArgs? e)
     {
-        var topLevel = TopLevel.GetTopLevel(_draggedElement);
+        var topLevel = _dragTopLevel ?? TopLevel.GetTopLevel(_draggedElement);
         if (topLevel == null) return;
 
         var position = e != null ? e.GetPosition(topLevel) : _lastPointerPositionInTopLevel;
@@ -1129,7 +1291,7 @@ public partial class Sortable
 
     private static ItemsControl? FindHoveredItemsControl(PointerEventArgs? e)
     {
-        var topLevel = TopLevel.GetTopLevel(_draggedElement);
+        var topLevel = _dragTopLevel ?? TopLevel.GetTopLevel(_draggedElement);
         if (topLevel == null) return null;
 
         var position = e != null ? e.GetPosition(topLevel) : _lastPointerPositionInTopLevel;
@@ -1272,33 +1434,28 @@ public partial class Sortable
         }
 
         // Rebuild layout cache for new target
-        LogicalChildren.Clear();
-        SlotBounds.Clear();
+        RefreshRealizedSlots(newItemsControl);
+        SubscribeContainerClearing(newItemsControl);
 
-        foreach (var child in newPanel.Children)
-        {
-            if (child is Control c && newItemsControl.IndexFromContainer(c) != -1)
-            {
-                LogicalChildren.Add(c);
-                SlotBounds.Add(c.Bounds);
-            }
-        }
+        var itemCount = GetItemCount(newItemsControl);
 
         // Handle empty target collection
         if (LogicalChildren.Count == 0 || SlotBounds.Count == 0)
         {
             _currentIndex = 0;
+            UpdateSourceGhost();
             return;
         }
 
         // Find hover position in new control
-        var topLevel = TopLevel.GetTopLevel(_draggedElement);
+        var topLevel = _dragTopLevel ?? TopLevel.GetTopLevel(_draggedElement);
         if (topLevel == null) return;
         var position = GetPosition(e, newPanel, topLevel);
         var isCrossCollectionTarget = !ReferenceEquals(_sourceCollection, _targetCollection);
         int hoverIndex = FindClosestSlot(position, includeTerminalSlot: isCrossCollectionTarget);
 
-        _currentIndex = Math.Max(0, Math.Min(hoverIndex, LogicalChildren.Count));
+        var maxIndex = isCrossCollectionTarget ? itemCount : Math.Max(0, itemCount - 1);
+        _currentIndex = Math.Clamp(hoverIndex, 0, maxIndex);
 
         // Update preview layout
         UpdatePreviewLayout();
@@ -1312,6 +1469,90 @@ public partial class Sortable
             HideCrossCollectionPlaceholder();
             UpdateSameCollectionPlaceholder();
         }
+
+        UpdateSourceGhost();
+    }
+
+    private static void UpdateSourceGhost()
+    {
+        var originalControl = _originalItemsControl;
+        if (originalControl == null || _draggedElement == null || _overlayCanvas == null)
+        {
+            HideSourceGhost();
+            return;
+        }
+
+        var container = FindItemContainer(originalControl, _draggedElement);
+        if (container == null)
+        {
+            HideSourceGhost();
+            return;
+        }
+
+        var showGhost = GetShowSourceGhost(originalControl);
+        if (!showGhost)
+        {
+            HideSourceGhost();
+            container.Opacity = 0.0;
+            return;
+        }
+
+        var template = GetSourceGhostTemplate(originalControl);
+        var isSameCollectionSort = IsSameCollectionSortPreview() &&
+                                   ReferenceEquals(originalControl, _currentItemsControl);
+
+        if (template == null || isSameCollectionSort)
+        {
+            HideSourceGhost();
+            if (!isSameCollectionSort)
+            {
+                container.Opacity = PlaceholderOpacity;
+            }
+            return;
+        }
+
+        var topLevel = _dragTopLevel ?? TopLevel.GetTopLevel(_draggedElement);
+        if (topLevel == null)
+        {
+            HideSourceGhost();
+            return;
+        }
+
+        var origin = container.TranslatePoint(new Point(0, 0), topLevel);
+        if (!origin.HasValue)
+        {
+            HideSourceGhost();
+            return;
+        }
+
+        if (_sourceGhost == null)
+        {
+            _sourceGhost = new ContentPresenter
+            {
+                Opacity = 1.0,
+                IsHitTestVisible = false
+            };
+            _overlayCanvas.Children.Insert(0, _sourceGhost);
+        }
+
+        _sourceGhost.Content = _draggedData;
+        _sourceGhost.ContentTemplate = template;
+        _sourceGhost.Width = Math.Max(1d, container.Bounds.Width);
+        _sourceGhost.Height = Math.Max(1d, container.Bounds.Height);
+        Canvas.SetLeft(_sourceGhost, SnapToDevicePixels(origin.Value.X, topLevel.RenderScaling));
+        Canvas.SetTop(_sourceGhost, SnapToDevicePixels(origin.Value.Y, topLevel.RenderScaling));
+        container.Opacity = 0.0;
+    }
+
+    private static void HideSourceGhost()
+    {
+        if (_sourceGhost == null)
+        {
+            return;
+        }
+
+        _overlayCanvas?.Children.Remove(_sourceGhost);
+        _sourceGhost = null;
     }
 
     private static void StartAutoScrollTimer()
@@ -1362,7 +1603,7 @@ public partial class Sortable
             return;
         }
 
-        var topLevel = TopLevel.GetTopLevel(_draggedElement);
+        var topLevel = _dragTopLevel ?? TopLevel.GetTopLevel(_draggedElement);
         if (topLevel == null) return;
 
         var itemsControl = _currentItemsControl;
@@ -1378,8 +1619,10 @@ public partial class Sortable
         ScrollViewer? verticalScrollViewer = null;
         ScrollViewer? horizontalScrollViewer = null;
 
+        var scrollStart = (Visual?)itemsControl.ItemsPanelRoot ?? itemsControl;
+
         // Find vertical ScrollViewer
-        var vScrollViewer = FindScrollViewerAncestor(itemsControl, vertical: true);
+        var vScrollViewer = FindScrollViewerAncestor(scrollStart, vertical: true);
         if (vScrollViewer != null)
         {
             var posInV = topLevel.TranslatePoint(_lastPointerPositionInTopLevel, vScrollViewer);
@@ -1404,7 +1647,7 @@ public partial class Sortable
         }
 
         // Find horizontal ScrollViewer
-        var hScrollViewer = FindScrollViewerAncestor(itemsControl, vertical: false);
+        var hScrollViewer = FindScrollViewerAncestor(scrollStart, vertical: false);
         if (hScrollViewer != null)
         {
             var posInH = topLevel.TranslatePoint(_lastPointerPositionInTopLevel, hScrollViewer);
@@ -1462,6 +1705,15 @@ public partial class Sortable
             // Trigger preview layout refresh since content moved under the pointer.
             // Call synchronously so the layout updates immediately in the current frame to prevent jitter.
             ProcessPointerPosition(null);
+
+            // Virtualizing panels realize containers on the next layout pass; refresh again once it runs.
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (_isDragging)
+                {
+                    ProcessPointerPosition(null);
+                }
+            }, DispatcherPriority.Background);
         }
         else
         {
@@ -1476,7 +1728,7 @@ public partial class Sortable
     {
         if (SlotBounds.Count == 0)
         {
-            return 0;
+            return _currentIndex >= 0 ? _currentIndex : 0;
         }
 
         if (!includeTerminalSlot)
@@ -1501,7 +1753,7 @@ public partial class Sortable
 
     private static int FindClosestExistingSlot(Point center)
     {
-        int closestIndex = _currentIndex;
+        int closestIndex = _currentIndex >= 0 ? _currentIndex : RealizedIndices[0];
         double minDistance = double.MaxValue;
 
         for (int i = 0; i < SlotBounds.Count; i++)
@@ -1514,7 +1766,7 @@ public partial class Sortable
             if (distance < minDistance)
             {
                 minDistance = distance;
-                closestIndex = i;
+                closestIndex = RealizedIndices[i];
             }
         }
 
@@ -1533,12 +1785,12 @@ public partial class Sortable
 
             if (coordinate < midpoint)
             {
-                return i;
+                return RealizedIndices[i];
             }
         }
 
-        // Pointer is past the last midpoint, so preview the append position.
-        return SlotBounds.Count;
+        // Pointer is past the last realized midpoint, so preview right after it.
+        return RealizedPositionToInsertionIndex(SlotBounds.Count);
     }
 
     private readonly struct FlowLine
@@ -1592,12 +1844,12 @@ public partial class Sortable
         // regardless of their primary-axis coordinate.
         if (closestLineIndex == 0 && pointerCross < closestLine.CrossStart)
         {
-            return closestLine.StartIndex;
+            return RealizedPositionToInsertionIndex(closestLine.StartIndex);
         }
 
         if (closestLineIndex == lines.Count - 1 && pointerCross > closestLine.CrossEnd)
         {
-            return closestLine.EndIndex;
+            return RealizedPositionToInsertionIndex(closestLine.EndIndex);
         }
 
         var pointerPrimary = horizontalFlow ? position.X : position.Y;
@@ -1610,11 +1862,11 @@ public partial class Sortable
             var midpoint = GetPrimaryCenter(SlotBounds[i], horizontalFlow);
             if ((ascending && pointerPrimary < midpoint) || (!ascending && pointerPrimary > midpoint))
             {
-                return i;
+                return RealizedPositionToInsertionIndex(i);
             }
         }
 
-        return closestLine.EndIndex;
+        return RealizedPositionToInsertionIndex(closestLine.EndIndex);
     }
 
     private static List<FlowLine> BuildFlowLines(bool horizontalFlow)
@@ -1695,28 +1947,29 @@ public partial class Sortable
             ? TimeSpan.Zero
             : animationDuration;
 
-        for (int i = 0; i < LogicalChildren.Count; i++)
+        for (int r = 0; r < LogicalChildren.Count; r++)
         {
-            int previewIndex = MapItemIndexToPreviewSlot(i);
-            ApplyPreviewTransform(LogicalChildren[i], i, previewIndex, previewDuration);
-            
+            var itemIndex = RealizedIndices[r];
+            int previewIndex = MapItemIndexToPreviewSlot(itemIndex);
+            ApplyPreviewTransform(LogicalChildren[r], itemIndex, previewIndex, previewDuration);
+
             // In cross-collection swap mode, dim the target item that will be swapped out
-            if (isCrossSwap && i == _currentIndex && _currentIndex < LogicalChildren.Count)
+            if (isCrossSwap && itemIndex == _currentIndex)
             {
-                LogicalChildren[i].Opacity = PlaceholderOpacity;
+                LogicalChildren[r].Opacity = PlaceholderOpacity;
             }
-            else if (isSameCollectionSort && i == _originalIndex && _originalIndex >= 0)
+            else if (isSameCollectionSort && itemIndex == _originalIndex && _originalIndex >= 0)
             {
                 // WrapPanel siblings move immediately to fill this source slot;
                 // the independent overlay renders the destination placeholder.
-                LogicalChildren[i].Opacity = 0.0;
-                LogicalChildren[i].ZIndex = 0;
+                LogicalChildren[r].Opacity = 0.0;
+                LogicalChildren[r].ZIndex = 0;
             }
             else
             {
                 // Restore full opacity for items not being swapped
-                LogicalChildren[i].Opacity = 1.0;
-                LogicalChildren[i].ZIndex = isSameCollectionSort ? 1 : 0;
+                LogicalChildren[r].Opacity = 1.0;
+                LogicalChildren[r].ZIndex = isSameCollectionSort ? 1 : 0;
             }
         }
 
@@ -1734,7 +1987,7 @@ public partial class Sortable
     private static int MapItemIndexToPreviewSlot(int index)
     {
         // Ensure we have valid bounds
-        if (index < 0 || index >= LogicalChildren.Count) return index;
+        if (index < 0 || index >= GetItemCount(_currentItemsControl)) return index;
 
         // Cross-collection drag
         if (_originalIndex < 0)
@@ -1814,27 +2067,25 @@ public partial class Sortable
         return transferMode == SortableTransferMode.Swap;
     }
 
-    private static void ApplyPreviewTransform(Control child, int currentSlotIndex, int previewSlotIndex,
+    private static void ApplyPreviewTransform(Control child, int currentItemIndex, int previewItemIndex,
         TimeSpan duration)
     {
-        // Validate current index is within bounds
-        if (currentSlotIndex < 0 || currentSlotIndex >= SlotBounds.Count)
+        if (!TryGetSlotForItemIndex(currentItemIndex, out var currentSlot))
         {
             return;
         }
 
-        var currentSlot = SlotBounds[currentSlotIndex];
         Rect targetSlot;
+        var itemCount = GetItemCount(_currentItemsControl);
 
-        // For cross-collection drag, previewSlotIndex might be SlotBounds.Count (inserting at end)
-        if (previewSlotIndex >= SlotBounds.Count)
+        // Cross-collection insertion at the end targets the slot after the collection.
+        if (previewItemIndex >= itemCount && previewItemIndex >= 0)
         {
-            // Calculate position for next slot based on panel layout
             targetSlot = CalculateNextSlotPosition();
         }
-        else if (previewSlotIndex >= 0)
+        else if (previewItemIndex >= 0 && TryGetSlotForItemIndex(previewItemIndex, out var previewSlot))
         {
-            targetSlot = SlotBounds[previewSlotIndex];
+            targetSlot = previewSlot;
         }
         else
         {
@@ -1867,8 +2118,8 @@ public partial class Sortable
     {
         if (SlotBounds.Count == 0)
         {
-            var width = _draggedElement?.Bounds.Width ?? 120;
-            var height = _draggedElement?.Bounds.Height ?? 40;
+            var width = _dragElementSize.Width > 0 ? _dragElementSize.Width : _draggedElement?.Bounds.Width ?? 120;
+            var height = _dragElementSize.Height > 0 ? _dragElementSize.Height : _draggedElement?.Bounds.Height ?? 40;
             return new Rect(0, 0, Math.Max(1d, width), Math.Max(1d, height));
         }
 
@@ -1974,6 +2225,13 @@ public partial class Sortable
         }
 
         // Check panel type first
+        if (_currentPanel is VirtualizingStackPanel virtualizingStackPanel)
+        {
+            return virtualizingStackPanel.Orientation == global::Avalonia.Layout.Orientation.Horizontal
+                ? PanelLayoutType.HorizontalStack
+                : PanelLayoutType.VerticalStack;
+        }
+
         if (_currentPanel is StackPanel stackPanel)
         {
             return stackPanel.Orientation == global::Avalonia.Layout.Orientation.Horizontal
@@ -2090,7 +2348,8 @@ public partial class Sortable
 
     private static void UpdateCrossCollectionPanelReserve()
     {
-        if (ReferenceEquals(_sourceCollection, _targetCollection) || _currentPanel == null)
+        if (ReferenceEquals(_sourceCollection, _targetCollection) || _currentPanel == null ||
+            _currentPanel is VirtualizingPanel)
         {
             ClearCrossCollectionPanelReserve();
             return;
@@ -2130,36 +2389,40 @@ public partial class Sortable
             maxBottom = Math.Max(maxBottom, slot.Bottom);
         }
 
-        for (int i = 0; i < LogicalChildren.Count; i++)
+        for (int r = 0; r < LogicalChildren.Count; r++)
         {
-            int previewIndex = MapItemIndexToPreviewSlot(i);
-            var previewSlot = ResolvePreviewSlotRect(previewIndex, i);
+            var itemIndex = RealizedIndices[r];
+            int previewIndex = MapItemIndexToPreviewSlot(itemIndex);
+            var previewSlot = ResolvePreviewSlotRect(previewIndex, itemIndex);
             maxRight = Math.Max(maxRight, previewSlot.Right);
             maxBottom = Math.Max(maxBottom, previewSlot.Bottom);
         }
 
-        var insertionSlot = GetInsertionPreviewRect();
-        maxRight = Math.Max(maxRight, insertionSlot.Right);
-        maxBottom = Math.Max(maxBottom, insertionSlot.Bottom);
+        if (TryGetInsertionPreviewRect(out var insertionSlot))
+        {
+            maxRight = Math.Max(maxRight, insertionSlot.Right);
+            maxBottom = Math.Max(maxBottom, insertionSlot.Bottom);
+        }
 
         return new Rect(0, 0, Math.Max(1d, maxRight), Math.Max(1d, maxBottom));
     }
 
     private static Rect ResolvePreviewSlotRect(int previewSlotIndex, int fallbackSlotIndex)
     {
-        if (previewSlotIndex >= SlotBounds.Count)
+        var itemCount = GetItemCount(_currentItemsControl);
+        if (previewSlotIndex >= itemCount)
         {
             return CalculateNextSlotPosition();
         }
 
-        if (previewSlotIndex >= 0)
+        if (previewSlotIndex >= 0 && TryGetSlotForItemIndex(previewSlotIndex, out var previewSlot))
         {
-            return SlotBounds[previewSlotIndex];
+            return previewSlot;
         }
 
-        if (fallbackSlotIndex >= 0 && fallbackSlotIndex < SlotBounds.Count)
+        if (fallbackSlotIndex >= 0 && TryGetSlotForItemIndex(fallbackSlotIndex, out var fallbackSlot))
         {
-            return SlotBounds[fallbackSlotIndex];
+            return fallbackSlot;
         }
 
         return CalculateNextSlotPosition();
@@ -2197,7 +2460,7 @@ public partial class Sortable
             return;
         }
 
-        var topLevel = TopLevel.GetTopLevel(_draggedElement);
+        var topLevel = _dragTopLevel ?? TopLevel.GetTopLevel(_draggedElement);
         if (topLevel == null)
         {
             return;
@@ -2209,12 +2472,23 @@ public partial class Sortable
             return;
         }
 
+        if (_currentItemsControl != null && !GetShowDestinationGhost(_currentItemsControl))
+        {
+            RemoveCrossCollectionPlaceholder();
+            return;
+        }
+
+        if (!TryGetInsertionPreviewRect(out var targetSlot))
+        {
+            RemoveCrossCollectionPlaceholder();
+            return;
+        }
+
         // Create placeholder for incoming item
         if (_crossCollectionPlaceholder == null)
         {
             _crossCollectionPlaceholder = new ContentPresenter
             {
-                Opacity = PlaceholderOpacity,
                 IsHitTestVisible = false
             };
 
@@ -2222,10 +2496,13 @@ public partial class Sortable
         }
 
         // Keep template/content synced with the currently hovered target ItemsControl.
-        _crossCollectionPlaceholder.Content = _draggedData;
-        _crossCollectionPlaceholder.ContentTemplate = _currentItemsControl?.ItemTemplate;
+        var destinationTemplate = _currentItemsControl != null
+            ? GetDestinationGhostTemplate(_currentItemsControl)
+            : null;
 
-        var targetSlot = GetInsertionPreviewRect();
+        _crossCollectionPlaceholder.Opacity = destinationTemplate != null ? 1.0 : PlaceholderOpacity;
+        _crossCollectionPlaceholder.Content = _draggedData;
+        _crossCollectionPlaceholder.ContentTemplate = destinationTemplate ?? _currentItemsControl?.ItemTemplate;
         var overlayRect = new Rect(
             panelPosition.Value.X + targetSlot.X,
             panelPosition.Value.Y + targetSlot.Y,
@@ -2259,8 +2536,20 @@ public partial class Sortable
             return;
         }
 
-        var topLevel = TopLevel.GetTopLevel(_draggedElement);
+        var topLevel = _dragTopLevel ?? TopLevel.GetTopLevel(_draggedElement);
         if (topLevel == null)
+        {
+            HideSameCollectionPlaceholder();
+            return;
+        }
+
+        if (_currentItemsControl != null && !GetShowDestinationGhost(_currentItemsControl))
+        {
+            HideSameCollectionPlaceholder();
+            return;
+        }
+
+        if (!TryGetInsertionPreviewRect(out var targetSlot))
         {
             HideSameCollectionPlaceholder();
             return;
@@ -2277,7 +2566,6 @@ public partial class Sortable
         {
             _sameCollectionPlaceholder = new ContentPresenter
             {
-                Opacity = PlaceholderOpacity,
                 IsHitTestVisible = false
             };
 
@@ -2285,10 +2573,14 @@ public partial class Sortable
             _overlayCanvas.Children.Insert(0, _sameCollectionPlaceholder);
         }
 
-        _sameCollectionPlaceholder.Content = _draggedData;
-        _sameCollectionPlaceholder.ContentTemplate = _currentItemsControl?.ItemTemplate;
+        var destinationTemplate = _currentItemsControl != null
+            ? GetDestinationGhostTemplate(_currentItemsControl)
+            : null;
 
-        var targetSlot = GetInsertionPreviewRect();
+        _sameCollectionPlaceholder.Opacity = destinationTemplate != null ? 1.0 : PlaceholderOpacity;
+        _sameCollectionPlaceholder.Content = _draggedData;
+        _sameCollectionPlaceholder.ContentTemplate = destinationTemplate ?? _currentItemsControl?.ItemTemplate;
+
         _sameCollectionPlaceholder.Width = Math.Max(1d, targetSlot.Width);
         _sameCollectionPlaceholder.Height = Math.Max(1d, targetSlot.Height);
 
@@ -2299,10 +2591,11 @@ public partial class Sortable
 
         // The real container keeps WrapPanel measurement stable while the shifted
         // sibling fills its source slot and this presenter marks the destination.
-        if (_originalIndex >= 0 && _originalIndex < LogicalChildren.Count)
+        var originalPosition = GetRealizedPosition(_originalIndex);
+        if (originalPosition >= 0)
         {
-            LogicalChildren[_originalIndex].Opacity = 0.0;
-            LogicalChildren[_originalIndex].ZIndex = 0;
+            LogicalChildren[originalPosition].Opacity = 0.0;
+            LogicalChildren[originalPosition].ZIndex = 0;
         }
     }
 
@@ -2313,7 +2606,9 @@ public partial class Sortable
             return null;
         }
 
-        var scrollViewer = currentVisual.FindAncestorOfType<ScrollViewer>();
+        var currentItemsControl = _currentItemsControl;
+        var scrollStart = (Visual?)currentItemsControl?.ItemsPanelRoot ?? currentVisual;
+        var scrollViewer = scrollStart.FindAncestorOfType<ScrollViewer>();
         var viewportVisual = (Visual?)scrollViewer ?? currentVisual;
 
         var viewportOrigin = viewportVisual.TranslatePoint(new Point(0, 0), topLevel);
@@ -2341,33 +2636,41 @@ public partial class Sortable
         return new Rect(clampedLeft, clampedTop, width, height);
     }
 
-    private static Rect GetInsertionPreviewRect()
+    private static bool TryGetInsertionPreviewRect(out Rect bounds)
     {
         if (SlotBounds.Count == 0)
         {
-            var width = _draggedElement?.Bounds.Width ?? 120;
-            var height = _draggedElement?.Bounds.Height ?? 40;
-            return new Rect(0, 0, Math.Max(1d, width), Math.Max(1d, height));
+            var width = _dragElementSize.Width > 0 ? _dragElementSize.Width : _draggedElement?.Bounds.Width ?? 120;
+            var height = _dragElementSize.Height > 0 ? _dragElementSize.Height : _draggedElement?.Bounds.Height ?? 40;
+            bounds = new Rect(0, 0, Math.Max(1d, width), Math.Max(1d, height));
+            return true;
         }
 
-        if (_currentIndex >= SlotBounds.Count)
+        var itemCount = GetItemCount(_currentItemsControl);
+        if (_currentIndex >= itemCount)
         {
-            // Use the same calculation as ApplyPreviewTransform for consistency
-            return CalculateNextSlotPosition();
+            // Appending after the last item.
+            bounds = CalculateNextSlotPosition();
+            return true;
         }
 
         if (_currentIndex < 0)
         {
-            return SlotBounds[0];
+            bounds = SlotBounds[0];
+            return true;
         }
 
-        return SlotBounds[_currentIndex];
+        return TryGetSlotForItemIndex(_currentIndex, out bounds);
     }
 
     private static void HideCrossCollectionPlaceholder()
     {
         ClearCrossCollectionPanelReserve();
+        RemoveCrossCollectionPlaceholder();
+    }
 
+    private static void RemoveCrossCollectionPlaceholder()
+    {
         if (_crossCollectionPlaceholder == null || _overlayCanvas == null)
         {
             return;
@@ -2390,6 +2693,7 @@ public partial class Sortable
 
     private static void CleanupProxyTransforms(Control? container)
     {
+        HideSourceGhost();
         HideSameCollectionPlaceholder();
 
         foreach (var child in LogicalChildren)
@@ -2497,13 +2801,6 @@ public partial class Sortable
             return;
         }
 
-        // Fix: For cross-collection, set _originalSourceIndex to the index of the dragged item in the source collection
-        if (!ReferenceEquals(_sourceCollection, _targetCollection) && _sourceCollection != null && _draggedData != null)
-        {
-            int idx = _sourceCollection.IndexOf(_draggedData);
-            _originalSourceIndex = idx;
-        }
-
         var dropEventArgs = new SortableDropEventArgs
         {
             Item = _draggedData,
@@ -2534,7 +2831,7 @@ public partial class Sortable
         var eventArgs = new SortableReleaseEventArgs()
         {
             Item = _draggedData,
-            OldIndex = _originalIndex,
+            OldIndex = _originalSourceIndex,
             LastPreviewedIndex = _currentIndex,
             SourceCollection = _sourceCollection,
         };
@@ -2584,6 +2881,22 @@ public partial class Sortable
     {
         ClearCrossCollectionPanelReserve();
 
+        if (_originalItemsControl != null && _draggedElement != null)
+        {
+            var originalContainer = FindItemContainer(_originalItemsControl, _draggedElement);
+            if (originalContainer != null)
+            {
+                originalContainer.Opacity = 1.0;
+            }
+        }
+
+        SetIsDragSource(_originalItemsControl, false);
+        HideSourceGhost();
+        DetachActivePointerHandlers();
+        UnsubscribeContainerClearing();
+        _dragTopLevel = null;
+        _dragElementSize = default;
+
         _isPressed = false;
         _isDragging = false;
         _activePointer = null;
@@ -2601,8 +2914,10 @@ public partial class Sortable
         _sameCollectionPlaceholder = null;
         _crossCollectionPlaceholder = null;
         _isSortableOnly = false;
+        _sourceGhost = null;
         LogicalChildren.Clear();
         SlotBounds.Clear();
+        RealizedIndices.Clear();
     }
 
     private static void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
@@ -2613,6 +2928,14 @@ public partial class Sortable
 
     private static void OnPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
     {
+        // Ignore capture lost on the original item visual when capture was intentionally
+        // transferred to the ItemsControl for the active drag.
+        if (_activePointerOwner != null && sender is Control senderControl &&
+            !ReferenceEquals(senderControl, _activePointerOwner))
+        {
+            return;
+        }
+
         // PointerCaptureLost is a Direct event, so this only fires on the element that held capture.
         if (_activePointer != null && !ReferenceEquals(e.Pointer, _activePointer)) return;
         EndDrag();

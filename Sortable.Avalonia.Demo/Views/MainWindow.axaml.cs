@@ -61,25 +61,27 @@ public partial class MainWindow : Window
         {
             view = tag switch
             {
-                "VerticalList"               => new VerticalListDemoView { DataContext = vm.VerticalListDemo },
-                "ListBox"                    => new ListBoxDemoView { DataContext = vm.VerticalListDemo },
-                "HorizontalStack"            => new HorizontalStackDemoView { DataContext = vm.HorizontalStackDemo },
-                "GridLayout"                 => new GridLayoutDemoView { DataContext = vm.GridLayoutDemo },
-                "Kanban"                     => new KanbanBoardDemoView { DataContext = vm.KanbanBoardDemo },
-                "DragHandle"                 => new DragHandleDemoView { DataContext = vm.DragHandleDemo },
-                "DraggingTemplate"           => new DraggingTemplateDemoView { DataContext = new ViewModels.Demos.DraggingTemplateDemoViewModel() },
-                "MultipleGroups"             => new MultipleGroupsDemoView { DataContext = vm.MultipleGroupsDemo },
-                "DisabledItems"              => new DisabledItemsDemoView { DataContext = vm.DisabledItemsDemo },
-                "SortableOnly"               => new SortableOnlyDemoView { DataContext = vm.SortableOnlyDemo },
-                "DroppableOnly"              => new DroppableOnlyDemoView { DataContext = vm.DroppableOnlyDemo },
+                "VerticalList" => new VerticalListDemoView { DataContext = vm.VerticalListDemo },
+                "ListBox" => new ListBoxDemoView { DataContext = vm.VerticalListDemo },
+                "HorizontalStack" => new HorizontalStackDemoView { DataContext = vm.HorizontalStackDemo },
+                "GridLayout" => new GridLayoutDemoView { DataContext = vm.GridLayoutDemo },
+                "Kanban" => new KanbanBoardDemoView { DataContext = vm.KanbanBoardDemo },
+                "DragHandle" => new DragHandleDemoView { DataContext = vm.DragHandleDemo },
+                "DraggingTemplate" => new DraggingTemplateDemoView { DataContext = new ViewModels.Demos.DraggingTemplateDemoViewModel() },
+                "MultipleGroups" => new MultipleGroupsDemoView { DataContext = vm.MultipleGroupsDemo },
+                "DisabledItems" => new DisabledItemsDemoView { DataContext = vm.DisabledItemsDemo },
+                "SortableOnly" => new SortableOnlyDemoView { DataContext = vm.SortableOnlyDemo },
+                "DroppableOnly" => new DroppableOnlyDemoView { DataContext = vm.DroppableOnlyDemo },
                 "CrossCollectionInteraction" => new CrossCollectionInteractionDemoView { DataContext = vm.CrossCollectionInteractionDemo },
-                "ConditionalAcceptance"      => new ConditionalAcceptanceDemoView { DataContext = vm.ConditionalAcceptanceDemo },
-                "CopyMode"                   => new CopyModeDemoView { DataContext = vm.CopyModeDemo },
-                "SortMode"                   => new SortModeDemoView { DataContext = vm.SortModeDemo },
-                "SwapMode"                   => new SwapModeDemoView { DataContext = vm.SwapModeDemo },
-                "CrossSwap"                  => new CrossCollectionSwapDemoView { DataContext = vm.CrossCollectionSwapDemo },
-                "UniformGridSwap"            => new UniformGridSwapDemoView { DataContext = vm.UniformGridSwapDemo },
-                _                            => null
+                "ConditionalAcceptance" => new ConditionalAcceptanceDemoView { DataContext = vm.ConditionalAcceptanceDemo },
+                "CopyMode" => new CopyModeDemoView { DataContext = vm.CopyModeDemo },
+                "SortMode" => new SortModeDemoView { DataContext = vm.SortModeDemo },
+                "SwapMode" => new SwapModeDemoView { DataContext = vm.SwapModeDemo },
+                "CrossSwap" => new CrossCollectionSwapDemoView { DataContext = vm.CrossCollectionSwapDemo },
+                "UniformGridSwap" => new UniformGridSwapDemoView { DataContext = vm.UniformGridSwapDemo },
+                "VirtualizedList" => new VirtualizedListDemoView { DataContext = vm.VirtualizedListDemo },
+                "GhostPanels" => new GhostPanelDemoView { DataContext = vm.GhostPanelDemo },
+                _ => null
             };
 
             if (view is not null)

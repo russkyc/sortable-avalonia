@@ -25,6 +25,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Sortable.Avalonia.Demo.Models;
 
+using FluentIcons.Common;
+
 namespace Sortable.Avalonia.Demo.ViewModels.Demos;
 
 public partial class CopyModeDemoViewModel : DemoViewModelBase
@@ -32,17 +34,17 @@ public partial class CopyModeDemoViewModel : DemoViewModelBase
     [ObservableProperty]
     private ObservableCollection<SortableItem> _copySourceItems =
     [
-        new SortableItem("Welcome Onboarding")     { Tag = "EMAIL", Note = "New user first-day journey" },
-        new SortableItem("Subscription Renewal")   { Tag = "EMAIL", Note = "30-day advance notice" },
-        new SortableItem("Incident Resolved")      { Tag = "EMAIL", Note = "Post-incident customer summary" },
-        new SortableItem("Survey Request")         { Tag = "SMS",   Note = "CSAT feedback collection" },
-    ];
+        new SortableItem("Welcome Onboarding") { Tag = "EMAIL", Note = "New user first-day journey" },
+        new SortableItem("Subscription Renewal") { Tag = "EMAIL", Note = "30-day advance notice" },
+        new SortableItem("Incident Resolved")  { Tag = "EMAIL", Note = "Post-incident customer summary" },
+        new SortableItem("Survey Request") { Tag = "SMS", Note = "CSAT feedback collection" },
+  ];
 
     [ObservableProperty]
     private ObservableCollection<SortableItem> _copyTargetItems =
     [
         new SortableItem("April Retention Campaign") { Tag = "DRAFT", Note = "Started 3 days ago" },
-    ];
+  ];
 
     [RelayCommand]
     private void OnCopyModeItemDropped(SortableDropEventArgs e)
@@ -51,6 +53,6 @@ public partial class CopyModeDemoViewModel : DemoViewModelBase
         e.IsAccepted = true;
         e.TransferMode = SortableTransferMode.Copy;
         if (TryApplyDropMutation(e))
-            LogEvent("📋", $"Template '{item.Name}' copied to campaign draft");
+            LogEvent(Icon.Copy, $"Template '{item.Name}' copied to campaign draft");
     }
 }

@@ -25,6 +25,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Sortable.Avalonia.Demo.Models;
 
+using FluentIcons.Common;
+
 namespace Sortable.Avalonia.Demo.ViewModels.Demos;
 
 public partial class DroppableOnlyDemoViewModel : DemoViewModelBase
@@ -32,17 +34,17 @@ public partial class DroppableOnlyDemoViewModel : DemoViewModelBase
     [ObservableProperty]
     private ObservableCollection<SortableItem> _dropZoneA =
     [
-        new SortableItem("Incident ticket #4021") { Tag = "🔴", Note = "P0 · Opened 2h ago" },
-        new SortableItem("Incident ticket #4028") { Tag = "🟡", Note = "P1 · Opened 4h ago" },
-        new SortableItem("Incident ticket #4030") { Tag = "🟡", Note = "P1 · Opened 6h ago" },
-    ];
+        new SortableItem("Incident ticket #4021") { Icon = Icon.Alert, Note = "P0 - Opened 2h ago" },
+        new SortableItem("Incident ticket #4028") { Icon = Icon.Alert, Note = "P1 - Opened 4h ago" },
+        new SortableItem("Incident ticket #4030") { Icon = Icon.Alert, Note = "P1 - Opened 6h ago" },
+  ];
 
     [ObservableProperty]
     private ObservableCollection<SortableItem> _dropZoneB =
     [
-        new SortableItem("Escalation queue #778") { Tag = "🔴", Note = "P0 · Escalated by enterprise" },
-        new SortableItem("Escalation queue #779") { Tag = "🟡", Note = "P1 · Customer SLA at risk" },
-    ];
+        new SortableItem("Escalation queue #778") { Icon = Icon.ArrowUp, Note = "P0 - Escalated by enterprise" },
+        new SortableItem("Escalation queue #779") { Icon = Icon.ArrowUp, Note = "P1 - Customer SLA at risk" },
+  ];
 
     [RelayCommand]
     private void OnItemDropped(SortableDropEventArgs e)
@@ -52,7 +54,7 @@ public partial class DroppableOnlyDemoViewModel : DemoViewModelBase
         e.TransferMode = SortableTransferMode.Move;
         var isToEscalation = ReferenceEquals(e.TargetCollection, DropZoneB);
         if (TryApplyDropMutation(e))
-            LogEvent(isToEscalation ? "⬆" : "⬇",
-                $"'{item.Name}' moved to {(isToEscalation ? "Tier 2 Escalations" : "Tier 1 Intake")}");
+            LogEvent(isToEscalation ? Icon.ArrowUp : Icon.ArrowDown,
+            $"'{item.Name}' moved to {(isToEscalation ? "Tier 2 Escalations" : "Tier 1 Intake")}");
     }
 }

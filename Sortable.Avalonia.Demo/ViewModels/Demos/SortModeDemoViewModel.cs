@@ -25,6 +25,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Sortable.Avalonia.Demo.Models;
 
+using FluentIcons.Common;
+
 namespace Sortable.Avalonia.Demo.ViewModels.Demos;
 
 public partial class SortModeDemoViewModel : DemoViewModelBase
@@ -32,19 +34,19 @@ public partial class SortModeDemoViewModel : DemoViewModelBase
     [ObservableProperty]
     private ObservableCollection<SortableItem> _sortModeItems =
     [
-        new SortableItem("Blinding Lights")  { Tag = "3:20", Note = "The Weeknd · Synth-pop" },
-        new SortableItem("Levitating")       { Tag = "3:23", Note = "Dua Lipa · Dance-pop" },
-        new SortableItem("Industry Baby")    { Tag = "3:32", Note = "Lil Nas X · Hip-hop" },
-        new SortableItem("Stay")             { Tag = "2:21", Note = "The Kid LAROI, Bieber · Pop" },
-        new SortableItem("Bad Habits")       { Tag = "3:51", Note = "Ed Sheeran · Pop" },
-        new SortableItem("Heat Waves")       { Tag = "3:59", Note = "Glass Animals · Indie" },
-    ];
+        new SortableItem("Blinding Lights")  { Tag = "3:20", Note = "The Weeknd - Synth-pop" },
+        new SortableItem("Levitating") { Tag = "3:23", Note = "Dua Lipa - Dance-pop" },
+        new SortableItem("Industry Baby")  { Tag = "3:32", Note = "Lil Nas X - Hip-hop" },
+        new SortableItem("Stay")   { Tag = "2:21", Note = "The Kid LAROI, Bieber - Pop" },
+        new SortableItem("Bad Habits") { Tag = "3:51", Note = "Ed Sheeran - Pop" },
+        new SortableItem("Heat Waves") { Tag = "3:59", Note = "Glass Animals - Indie" },
+  ];
 
     [RelayCommand]
     private void OnSortModeItemsProgrammatically()
     {
         if (SortModeItems.Count > 0)
-            LogEvent("▶", $"Queued '{SortModeItems[^1].Name}' as next track");
+            LogEvent(Icon.Play, $"Queued '{SortModeItems[^1].Name}' as next track");
         RotateLastItemToFront(SortModeItems);
     }
 }

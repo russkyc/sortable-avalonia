@@ -1,4 +1,4 @@
-﻿// MIT License
+// MIT License
 // 
 // Copyright (c) 2026 Russell Camo (russkyc)
 // 
@@ -26,6 +26,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Sortable.Avalonia.Demo.Models;
 
+using FluentIcons.Common;
+
 namespace Sortable.Avalonia.Demo.ViewModels.Demos;
 
 public partial class ConditionalAcceptanceDemoViewModel : DemoViewModelBase
@@ -33,17 +35,17 @@ public partial class ConditionalAcceptanceDemoViewModel : DemoViewModelBase
     [ObservableProperty]
     private ObservableCollection<SortableItem> _conditionalSourceItems =
     [
-        new SortableItem("URGENT: Payment gateway down")      { Tag = "URGENT", Note = "P0 · Production · SLA breached" },
-        new SortableItem("Normal: Update API documentation")  { Tag = "NORMAL", Note = "P3 · Docs team · No rush" },
-        new SortableItem("URGENT: Data sync delay over SLA")  { Tag = "URGENT", Note = "P0 · EU region · 3 customers affected" },
-        new SortableItem("Normal: Refactor report endpoint")  { Tag = "NORMAL", Note = "P3 · Tech debt · Backlog" },
-    ];
+        new SortableItem("URGENT: Payment gateway down")  { Tag = "URGENT", Note = "P0 - Production - SLA breached" },
+        new SortableItem("Normal: Update API documentation")  { Tag = "NORMAL", Note = "P3 - Docs team - No rush" },
+        new SortableItem("URGENT: Data sync delay over SLA")  { Tag = "URGENT", Note = "P0 - EU region - 3 customers affected" },
+        new SortableItem("Normal: Refactor report endpoint")  { Tag = "NORMAL", Note = "P3 - Tech debt - Backlog" },
+  ];
 
     [ObservableProperty]
     private ObservableCollection<SortableItem> _conditionalTargetItems =
     [
-        new SortableItem("URGENT: Existing production fire") { Tag = "URGENT", Note = "Active incident · War-room open" },
-    ];
+        new SortableItem("URGENT: Existing production fire") { Tag = "URGENT", Note = "Active incident - War-room open" },
+  ];
 
     [RelayCommand]
     private void OnConditionalItemDropped(SortableDropEventArgs e)
@@ -54,14 +56,14 @@ public partial class ConditionalAcceptanceDemoViewModel : DemoViewModelBase
         if (movingIntoHotfix && !item.Name.StartsWith("URGENT:", StringComparison.OrdinalIgnoreCase))
         {
             e.IsAccepted = false;
-            LogEvent("🚫", $"'{item.Name}' rejected — not URGENT");
+            LogEvent(Icon.DismissCircle, $"'{item.Name}' rejected  not URGENT");
             return;
         }
 
         e.IsAccepted = true;
         e.TransferMode = SortableTransferMode.Move;
         if (TryApplyDropMutation(e))
-            LogEvent(movingIntoHotfix ? "🔥" : "📥",
-                $"'{item.Name}' moved to {(movingIntoHotfix ? "Hotfix Queue" : "Inbox")}");
+            LogEvent(movingIntoHotfix ? Icon.ArrowRight : Icon.ArrowUndo,
+            $"'{item.Name}' moved to {(movingIntoHotfix ? "Hotfix Queue" : "Inbox")}");
     }
 }

@@ -1,4 +1,4 @@
-﻿// MIT License
+// MIT License
 // 
 // Copyright (c) 2026 Russell Camo (russkyc)
 // 
@@ -26,6 +26,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Sortable.Avalonia.Demo.Models;
 
+using FluentIcons.Common;
+
 namespace Sortable.Avalonia.Demo.ViewModels.Demos;
 
 public partial class KanbanBoardDemoViewModel : DemoViewModelBase
@@ -35,18 +37,18 @@ public partial class KanbanBoardDemoViewModel : DemoViewModelBase
 
     public KanbanBoardDemoViewModel()
     {
-        var triage = new KanbanColumn("Support Triage");
-        triage.Items.Add(new SortableItem("P1 outage: EU tenant affected")     { Tag = "🔴", Note = "On-call: @jlee · SLA breach imminent" });
-        triage.Items.Add(new SortableItem("Billing mismatch for annual invoice") { Tag = "🟡", Note = "Finance notified · Awaiting refund approval" });
-        triage.Items.Add(new SortableItem("Mobile app login timeout")           { Tag = "🟡", Note = "Reproduced in staging · iOS 17 only" });
+        var triage = new KanbanColumn("Support Triage", Icon.Alert);
+        triage.Items.Add(new SortableItem("P1 outage: EU tenant affected") { Tag = "P1", Note = "On-call: @jlee - SLA breach imminent" });
+        triage.Items.Add(new SortableItem("Billing mismatch for annual invoice") { Tag = "P2", Note = "Finance notified - Awaiting refund approval" });
+        triage.Items.Add(new SortableItem("Mobile app login timeout") { Tag = "P2", Note = "Reproduced in staging - iOS 17 only" });
 
-        var inProgress = new KanbanColumn("In Progress");
-        inProgress.Items.Add(new SortableItem("Retry policy for payment webhook") { Tag = "🟢", Note = "PR #412 under review · ETA tomorrow" });
-        inProgress.Items.Add(new SortableItem("Fix stale cache in dashboard")     { Tag = "🟡", Note = "Root cause identified · Redis config" });
+        var inProgress = new KanbanColumn("In Progress", Icon.ArrowSync);
+        inProgress.Items.Add(new SortableItem("Retry policy for payment webhook") { Tag = "P1", Note = "PR #412 under review - ETA tomorrow" });
+        inProgress.Items.Add(new SortableItem("Fix stale cache in dashboard") { Tag = "P2", Note = "Root cause identified - Redis config" });
 
-        var ready = new KanbanColumn("Ready for Release");
-        ready.Items.Add(new SortableItem("Runbook links in alert messages")  { Tag = "🟢", Note = "QA passed · Docs updated" });
-        ready.Items.Add(new SortableItem("SOC2 audit evidence export")       { Tag = "🟢", Note = "Awaiting final sign-off · Compliance" });
+        var ready = new KanbanColumn("Ready for Release", Icon.CheckmarkCircle);
+        ready.Items.Add(new SortableItem("Runbook links in alert messages") { Tag = "P3", Note = "QA passed - Docs updated" });
+        ready.Items.Add(new SortableItem("SOC2 audit evidence export") { Tag = "P2", Note = "Awaiting final sign-off - Compliance" });
 
         Columns.Add(triage);
         Columns.Add(inProgress);
@@ -81,7 +83,7 @@ public partial class KanbanBoardDemoViewModel : DemoViewModelBase
             e.IsAccepted = true;
             e.TransferMode = SortableTransferMode.Move;
             if (!TryApplyDropMutation(e)) return;
-            LogEvent("📋", $"'{item.Name}' → '{targetColumn.Title}'");
+            LogEvent(Icon.ArrowRight, $"'{item.Name}'  '{targetColumn.Title}'");
         }
     }
 }

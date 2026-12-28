@@ -25,6 +25,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Sortable.Avalonia.Demo.Models;
 
+using FluentIcons.Common;
+
 namespace Sortable.Avalonia.Demo.ViewModels.Demos;
 
 public partial class GridLayoutDemoViewModel : DemoViewModelBase
@@ -32,32 +34,32 @@ public partial class GridLayoutDemoViewModel : DemoViewModelBase
     [ObservableProperty]
     private ObservableCollection<SortableItem> _gridItems =
     [
-        new SortableItem("Analytics")     { Tag = "📊", Note = "7 dashboards" },
-        new SortableItem("Inbox")         { Tag = "📧", Note = "12 unread" },
-        new SortableItem("Calendar")      { Tag = "📅", Note = "3 upcoming" },
-        new SortableItem("Team")          { Tag = "👥", Note = "18 online" },
-        new SortableItem("Files")         { Tag = "📁", Note = "1.2 GB used" },
-        new SortableItem("Notifications") { Tag = "🔔", Note = "5 new alerts" },
-        new SortableItem("Billing")       { Tag = "💳", Note = "$4,200 MTD" },
-        new SortableItem("Security")      { Tag = "🔒", Note = "2 open issues" },
-        new SortableItem("Integrations")  { Tag = "🔗", Note = "8 connected" },
-        new SortableItem("Reports")       { Tag = "📈", Note = "Updated today" },
-        new SortableItem("Settings")      { Tag = "⚙",  Note = "4 pending" },
-        new SortableItem("Activity")      { Tag = "⚡", Note = "Live feed" },
-    ];
+        new SortableItem("Analytics") { Icon = Icon.DataBarVertical, Note = "7 dashboards" },
+        new SortableItem("Inbox") { Icon = Icon.MailInbox, Note = "12 unread" },
+        new SortableItem("Calendar")  { Icon = Icon.Calendar, Note = "3 upcoming" },
+        new SortableItem("Team")  { Icon = Icon.People, Note = "18 online" },
+        new SortableItem("Files") { Icon = Icon.Folder, Note = "1.2 GB used" },
+        new SortableItem("Notifications") { Icon = Icon.Alert, Note = "5 new alerts" },
+        new SortableItem("Billing") { Icon = Icon.Payment, Note = "$4,200 MTD" },
+        new SortableItem("Security")  { Icon = Icon.Shield, Note = "2 open issues" },
+        new SortableItem("Integrations")  { Icon = Icon.PuzzlePiece, Note = "8 connected" },
+        new SortableItem("Reports") { Icon = Icon.DocumentText, Note = "Updated today" },
+        new SortableItem("Settings")  { Icon = Icon.Settings,  Note = "4 pending" },
+        new SortableItem("Activity")  { Icon = Icon.Pulse, Note = "Live feed" },
+  ];
 
     [RelayCommand]
     private void OnSortGridItemsProgrammatically()
     {
         if (GridItems.Count > 0)
-            LogEvent("⬆", $"Moved '{GridItems[^1].Name}' widget to first position");
+            LogEvent(Icon.ArrowUp, $"Moved '{GridItems[^1].Name}' widget to first position");
         RotateLastItemToFront(GridItems);
     }
 
     [RelayCommand]
     private void OnRandomizeGridItems()
     {
-        LogEvent("🔀", "Dashboard layout shuffled");
+        LogEvent(Icon.ArrowShuffle, "Dashboard layout shuffled");
         ShuffleCollection(GridItems);
     }
 }

@@ -1,4 +1,4 @@
-﻿// MIT License
+// MIT License
 // 
 // Copyright (c) 2026 Russell Camo (russkyc)
 // 
@@ -22,6 +22,7 @@
 
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using FluentIcons.Common;
 
 namespace Sortable.Avalonia.Demo.Models;
 
@@ -29,12 +30,16 @@ public partial class KanbanColumn : ObservableObject
 {
     [ObservableProperty]
     private string _title;
-    
+
+    [ObservableProperty]
+    private Icon _icon;
+
     public ObservableCollection<SortableItem> Items { get; }
 
-    public KanbanColumn(string title)
+    public KanbanColumn(string title, Icon icon = Icon.Board)
     {
         Title = title;
+        Icon = icon;
         Items = new ObservableCollection<SortableItem>();
     }
 }

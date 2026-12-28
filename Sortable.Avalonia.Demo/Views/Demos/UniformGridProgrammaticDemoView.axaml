@@ -1,39 +1,13 @@
-<UserControl
-    x:Class="Sortable.Avalonia.Demo.Views.Demos.UniformGridProgrammaticDemoView"
-    xmlns="https://github.com/avaloniaui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:models="using:Sortable.Avalonia.Demo.Models"
-    xmlns:sortable="clr-namespace:Sortable.Avalonia;assembly=Sortable.Avalonia"
-    xmlns:vm="using:Sortable.Avalonia.Demo.ViewModels.Demos"
-    x:DataType="vm:UniformGridProgrammaticDemoViewModel"
-    mc:Ignorable="d">
+<UserControl x:Class="Sortable.Avalonia.Demo.Views.Demos.UniformGridProgrammaticDemoView" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:models="using:Sortable.Avalonia.Demo.Models" xmlns:sortable="clr-namespace:Sortable.Avalonia;assembly=Sortable.Avalonia" xmlns:vm="using:Sortable.Avalonia.Demo.ViewModels.Demos" x:DataType="vm:UniformGridProgrammaticDemoViewModel" mc:Ignorable="d" xmlns:ic="using:FluentIcons.Avalonia" xmlns:controls="using:Sortable.Avalonia.Demo.Views.Controls">
     <Design.DataContext>
         <vm:UniformGridProgrammaticDemoViewModel />
     </Design.DataContext>
 
-    <ScrollViewer>
-        <StackPanel Margin="24" Spacing="16">
-            <TextBlock
-                FontSize="20"
-                FontWeight="SemiBold"
-                Text="UniformGrid Programmatic Animation" />
-            <TextBlock
-                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                Text="Use buttons to move items across UniformGrid collections in code and observe programmatic transfer animation."
-                TextWrapping="Wrap" />
-                        <Border
-                Padding="12,8"
-                BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
-                BorderThickness="3,0,0,0"
-                Background="{DynamicResource InfoBarBackgroundBrush}"
-                CornerRadius="0,4,4,0">
-                <StackPanel Spacing="2">
-                    <TextBlock FontWeight="SemiBold" Text="Tip" />
-                    <TextBlock Text="Items animate when moved programmatically between uniform grid collections." TextWrapping="Wrap" />
-                </StackPanel>
-            </Border>
+    <ScrollViewer Classes="page">
+        <StackPanel Classes="page">
+            <TextBlock Text="UniformGrid Programmatic Animation" Classes="page-title" />
+            <TextBlock Text="Use buttons to move items across UniformGrid collections in code and observe programmatic transfer animation." Classes="page-subtitle" />
+                        <controls:TipBanner Text="Items animate when moved programmatically between uniform grid collections." />
 
             <StackPanel Orientation="Horizontal" Spacing="10">
                 <Button Classes="accent" Command="{Binding MoveTopAToBCommand}" Content="Move Top A to B" />
@@ -42,44 +16,19 @@
             </StackPanel>
 
             <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
-                <Border
-                    Grid.Column="0"
-                    Padding="12"
-                    Background="{DynamicResource SubtleFillColorSecondaryBrush}"
-                    CornerRadius="8">
+                <Border Grid.Column="0" Padding="12" Classes="panel">
                     <StackPanel Spacing="10">
-                        <TextBlock FontWeight="SemiBold" Text="Lane A" />
-                        <ItemsControl
-                            sortable:Sortable.DropCommand="{Binding ItemDroppedCommand}"
-                            sortable:Sortable.Droppable="True"
-                            sortable:Sortable.Group="uniformgrid-programmatic"
-                            sortable:Sortable.Sortable="True"
-                            sortable:Sortable.UpdateCommand="{Binding ItemUpdatedCommand}"
-                            ItemsSource="{Binding LaneA}">
+                        <StackPanel Orientation="Horizontal" Spacing="8"><ic:FluentIcon VerticalAlignment="Center" FontSize="16" Icon="Grid" IconVariant="Regular" Foreground="{DynamicResource AccentFillColorDefaultBrush}" /><TextBlock Text="Lane A" Classes="section-title" /></StackPanel>
+                        <ItemsControl sortable:Sortable.DropCommand="{Binding ItemDroppedCommand}" sortable:Sortable.Droppable="True" sortable:Sortable.Group="uniformgrid-programmatic" sortable:Sortable.Sortable="True" sortable:Sortable.UpdateCommand="{Binding ItemUpdatedCommand}" ItemsSource="{Binding LaneA}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <UniformGrid
-                                        ColumnSpacing="8"
-                                        Columns="2"
-                                        RowSpacing="8" />
+                                    <UniformGrid ColumnSpacing="8" Columns="2" RowSpacing="8" />
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="models:SortableItem">
-                                    <Border
-                                        MinHeight="64"
-                                        Padding="8"
-                                        sortable:Sortable.IsDroppable="True"
-                                        sortable:Sortable.IsSortable="True"
-                                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                                        BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="6"
-                                        Cursor="Hand">
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            Text="{Binding Name}" />
+                                    <Border MinHeight="64" Padding="8" sortable:Sortable.IsDroppable="True" sortable:Sortable.IsSortable="True" Classes="item-card">
+                                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Name}" />
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -87,44 +36,19 @@
                     </StackPanel>
                 </Border>
 
-                <Border
-                    Grid.Column="1"
-                    Padding="12"
-                    Background="{DynamicResource SubtleFillColorSecondaryBrush}"
-                    CornerRadius="8">
+                <Border Grid.Column="1" Padding="12" Classes="panel">
                     <StackPanel Spacing="10">
-                        <TextBlock FontWeight="SemiBold" Text="Lane B" />
-                        <ItemsControl
-                            sortable:Sortable.DropCommand="{Binding ItemDroppedCommand}"
-                            sortable:Sortable.Droppable="True"
-                            sortable:Sortable.Group="uniformgrid-programmatic"
-                            sortable:Sortable.Sortable="True"
-                            sortable:Sortable.UpdateCommand="{Binding ItemUpdatedCommand}"
-                            ItemsSource="{Binding LaneB}">
+                        <StackPanel Orientation="Horizontal" Spacing="8"><ic:FluentIcon VerticalAlignment="Center" FontSize="16" Icon="Grid" IconVariant="Regular" Foreground="{DynamicResource AccentFillColorDefaultBrush}" /><TextBlock Text="Lane B" Classes="section-title" /></StackPanel>
+                        <ItemsControl sortable:Sortable.DropCommand="{Binding ItemDroppedCommand}" sortable:Sortable.Droppable="True" sortable:Sortable.Group="uniformgrid-programmatic" sortable:Sortable.Sortable="True" sortable:Sortable.UpdateCommand="{Binding ItemUpdatedCommand}" ItemsSource="{Binding LaneB}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <UniformGrid
-                                        ColumnSpacing="8"
-                                        Columns="2"
-                                        RowSpacing="8" />
+                                    <UniformGrid ColumnSpacing="8" Columns="2" RowSpacing="8" />
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="models:SortableItem">
-                                    <Border
-                                        MinHeight="64"
-                                        Padding="8"
-                                        sortable:Sortable.IsDroppable="True"
-                                        sortable:Sortable.IsSortable="True"
-                                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                                        BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="6"
-                                        Cursor="Hand">
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            Text="{Binding Name}" />
+                                    <Border MinHeight="64" Padding="8" sortable:Sortable.IsDroppable="True" sortable:Sortable.IsSortable="True" Classes="item-card">
+                                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Name}" />
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -132,6 +56,7 @@
                     </StackPanel>
                 </Border>
             </Grid>
+            <controls:EventLogPanel />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

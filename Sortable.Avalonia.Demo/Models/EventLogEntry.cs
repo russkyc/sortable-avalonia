@@ -20,7 +20,9 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using FluentIcons.Common;
+
 namespace Sortable.Avalonia.Demo.Models;
 
 /// <summary>A single timestamped event shown in the per-demo event log.</summary>
-public record EventLogEntry(string Emoji, string Message, string Time);
+public record EventLogEntry(Icon Icon, string Message, string Time);

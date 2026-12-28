@@ -1,4 +1,4 @@
-﻿// MIT License
+// MIT License
 // 
 // Copyright (c) 2026 Russell Camo (russkyc)
 // 
@@ -26,6 +26,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Sortable.Avalonia.Demo.Models;
 
+using FluentIcons.Common;
+
 namespace Sortable.Avalonia.Demo.ViewModels.Demos;
 
 public partial class CrossCollectionSwapDemoViewModel : DemoViewModelBase
@@ -33,18 +35,18 @@ public partial class CrossCollectionSwapDemoViewModel : DemoViewModelBase
     [ObservableProperty]
     private ObservableCollection<SortableItem> _triageLane =
     [
-        new SortableItem("Alex Chen")   { Tag = "AC", Note = "Backend Lead · On-call this week" },
-        new SortableItem("Jordan Lee")  { Tag = "JL", Note = "Frontend Lead · Escalation backup" },
-        new SortableItem("Sam Rivera")  { Tag = "SR", Note = "Infra Lead · Database expert" },
-    ];
+        new SortableItem("Alex Chen") { Tag = "AC", Note = "Backend Lead - On-call this week" },
+        new SortableItem("Jordan Lee")  { Tag = "JL", Note = "Frontend Lead - Escalation backup" },
+        new SortableItem("Sam Rivera")  { Tag = "SR", Note = "Infra Lead - Database expert" },
+  ];
 
     [ObservableProperty]
     private ObservableCollection<SortableItem> _responseLane =
     [
-        new SortableItem("Morgan Kim")  { Tag = "MK", Note = "Data Lead · Analytics specialist" },
-        new SortableItem("Casey Park")  { Tag = "CP", Note = "Security Lead · Compliance owner" },
-        new SortableItem("Drew Taylor") { Tag = "DT", Note = "Platform Lead · Release manager" },
-    ];
+        new SortableItem("Morgan Kim")  { Tag = "MK", Note = "Data Lead - Analytics specialist" },
+        new SortableItem("Casey Park")  { Tag = "CP", Note = "Security Lead - Compliance owner" },
+        new SortableItem("Drew Taylor") { Tag = "DT", Note = "Platform Lead - Release manager" },
+  ];
 
     [RelayCommand]
     private void OnCrossCollectionSwapDropped(SortableDropEventArgs e)
@@ -53,7 +55,7 @@ public partial class CrossCollectionSwapDemoViewModel : DemoViewModelBase
         e.IsAccepted = true;
         e.TransferMode = SortableTransferMode.Swap;
         if (TryApplyDropMutation(e))
-            LogEvent("🔄", $"'{item.Name}' swapped teams (drag)");
+            LogEvent(Icon.ArrowSwap, $"'{item.Name}' swapped teams (drag)");
     }
 
     [RelayCommand]
@@ -61,7 +63,7 @@ public partial class CrossCollectionSwapDemoViewModel : DemoViewModelBase
     {
         if (TriageLane.Count > 0 && ResponseLane.Count > 0)
         {
-            LogEvent("🔄", $"'{TriageLane[0].Name}' ↔ '{ResponseLane[0].Name}' (team leads)");
+            LogEvent(Icon.ArrowRight, $"'{TriageLane[0].Name}'  '{ResponseLane[0].Name}' (team leads)");
             var triageItem = TriageLane[0];
             var responseItem = ResponseLane[0];
             TriageLane.RemoveAt(0);
@@ -78,7 +80,7 @@ public partial class CrossCollectionSwapDemoViewModel : DemoViewModelBase
         {
             var ti = TriageLane.Count - 1;
             var ri = ResponseLane.Count - 1;
-            LogEvent("🔄", $"'{TriageLane[ti].Name}' ↔ '{ResponseLane[ri].Name}' (last members)");
+            LogEvent(Icon.ArrowRight, $"'{TriageLane[ti].Name}'  '{ResponseLane[ri].Name}' (last members)");
             var triageItem = TriageLane[ti];
             var responseItem = ResponseLane[ri];
             TriageLane.RemoveAt(ti);
@@ -96,7 +98,7 @@ public partial class CrossCollectionSwapDemoViewModel : DemoViewModelBase
             var random = new Random();
             var triageIndex = random.Next(TriageLane.Count);
             var responseIndex = random.Next(ResponseLane.Count);
-            LogEvent("��", $"'{TriageLane[triageIndex].Name}' ↔ '{ResponseLane[responseIndex].Name}' (random)");
+            LogEvent(Icon.ArrowShuffle, $"'{TriageLane[triageIndex].Name}'  '{ResponseLane[responseIndex].Name}' (random)");
             var triageItem = TriageLane[triageIndex];
             var responseItem = ResponseLane[responseIndex];
             TriageLane.RemoveAt(triageIndex);

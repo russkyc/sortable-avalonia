@@ -1,51 +1,20 @@
-﻿<UserControl
-    x:Class="Sortable.Avalonia.Demo.Views.Demos.ConditionalAcceptanceDemoView"
-    xmlns="https://github.com/avaloniaui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:models="using:Sortable.Avalonia.Demo.Models"
-    xmlns:sortable="clr-namespace:Sortable.Avalonia;assembly=Sortable.Avalonia"
-    xmlns:vm="using:Sortable.Avalonia.Demo.ViewModels.Demos"
-    xmlns:logmodels="using:Sortable.Avalonia.Demo.Models"
-    x:DataType="vm:ConditionalAcceptanceDemoViewModel"
-    mc:Ignorable="d">
+<UserControl x:Class="Sortable.Avalonia.Demo.Views.Demos.ConditionalAcceptanceDemoView" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:models="using:Sortable.Avalonia.Demo.Models" xmlns:sortable="clr-namespace:Sortable.Avalonia;assembly=Sortable.Avalonia" xmlns:vm="using:Sortable.Avalonia.Demo.ViewModels.Demos" xmlns:logmodels="using:Sortable.Avalonia.Demo.Models" x:DataType="vm:ConditionalAcceptanceDemoViewModel" mc:Ignorable="d" xmlns:ic="using:FluentIcons.Avalonia" xmlns:controls="using:Sortable.Avalonia.Demo.Views.Controls">
     <Design.DataContext>
         <vm:ConditionalAcceptanceDemoViewModel />
     </Design.DataContext>
-    <ScrollViewer>
-        <StackPanel Margin="24" Spacing="16">
-            <TextBlock FontSize="20" FontWeight="SemiBold" Text="Priority Incident Gate" />
-            <TextBlock
-                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                Text="Only URGENT-tagged incidents can be dragged into the Hotfix Queue. Normal items are rejected with IsAccepted=False."
-                TextWrapping="Wrap" />
-                        <Border
-                Padding="12,8"
-                BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
-                BorderThickness="3,0,0,0"
-                Background="{DynamicResource InfoBarBackgroundBrush}"
-                CornerRadius="0,4,4,0">
-                <StackPanel Spacing="2">
-                    <TextBlock FontWeight="SemiBold" Text="How It Works" />
-                    <TextBlock Text="The drop command sets IsAccepted=False to reject items that don't meet the URGENT condition." TextWrapping="Wrap" />
-                </StackPanel>
-            </Border>
+    <ScrollViewer Classes="page">
+        <StackPanel Classes="page">
+            <TextBlock Text="Priority Incident Gate" Classes="page-title" />
+            <TextBlock Text="Only URGENT-tagged incidents can be dragged into the Hotfix Queue. Normal items are rejected with IsAccepted=False." Classes="page-subtitle" />
+                        <controls:TipBanner Title="How It Works" Text="The drop command sets IsAccepted=False to reject items that don't meet the URGENT condition." />
             <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
                 <StackPanel Grid.Column="0" Spacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="✉" FontSize="16" VerticalAlignment="Center" />
-                        <TextBlock FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Text="All Incidents" />
+                        <ic:FluentIcon FontSize="16" VerticalAlignment="Center" Icon="Alert" IconVariant="Regular" Foreground="{DynamicResource AccentFillColorDefaultBrush}" />
+                        <TextBlock Text="All Incidents" Classes="section-title" />
                     </StackPanel>
-                    <Border
-                        Padding="10"
-                        Background="{DynamicResource SubtleFillColorSecondaryBrush}"
-                        CornerRadius="8">
-                        <ItemsControl
-                            sortable:Sortable.DropCommand="{Binding ConditionalItemDroppedCommand}"
-                            sortable:Sortable.Droppable="True"
-                            sortable:Sortable.Group="conditional-demo"
-                            ItemsSource="{Binding ConditionalSourceItems}">
+                    <Border Padding="10" Classes="panel">
+                        <ItemsControl sortable:Sortable.DropCommand="{Binding ConditionalItemDroppedCommand}" sortable:Sortable.Droppable="True" sortable:Sortable.Group="conditional-demo" ItemsSource="{Binding ConditionalSourceItems}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <StackPanel Spacing="6" />
@@ -53,39 +22,17 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="models:SortableItem">
-                                    <Border
-                                        sortable:Sortable.IsDroppable="True"
-                                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="6"
-                                        Cursor="Hand">
-                                        <Grid ColumnDefinitions="4,*">
-                                            <Border
-                                                Grid.Column="0"
-                                                Background="{DynamicResource AccentFillColorDefaultBrush}"
-                                                CornerRadius="5,0,0,5" />
-                                            <StackPanel Grid.Column="1" Margin="10,9" Spacing="4">
+                                    <Border sortable:Sortable.IsDroppable="True" Classes="item-card">
+                                        <Grid ColumnDefinitions="*">
+                                            
+                                            <StackPanel Margin="10,9" Spacing="4">
                                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                                                    <TextBlock
-                                                        VerticalAlignment="Center"
-                                                        FontSize="12"
-                                                        FontWeight="SemiBold"
-                                                        Text="{Binding Name}"
-                                                        TextWrapping="Wrap" />
-                                                    <Border
-                                                        Grid.Column="1"
-                                                        Padding="6,2"
-                                                        VerticalAlignment="Center"
-                                                        Background="{DynamicResource AccentFillColorDefaultBrush}"
-                                                        CornerRadius="3">
-                                                        <TextBlock FontSize="9" FontWeight="Bold" Foreground="White" Text="{Binding Tag}" />
+                                                    <TextBlock VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Text="{Binding Name}" TextWrapping="Wrap" />
+                                                    <Border Grid.Column="1" VerticalAlignment="Center" Classes="badge">
+                                                        <TextBlock Text="{Binding Tag}" Classes="badge-text" />
                                                     </Border>
                                                 </Grid>
-                                                <TextBlock
-                                                    FontSize="11"
-                                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                                    Text="{Binding Note}" />
+                                                <TextBlock Text="{Binding Note}" Classes="caption" />
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -96,18 +43,11 @@
                 </StackPanel>
                 <StackPanel Grid.Column="1" Spacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="⚠" FontSize="16" VerticalAlignment="Center" />
-                        <TextBlock FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Text="Hotfix Queue (URGENT only)" />
+                        <ic:FluentIcon FontSize="16" VerticalAlignment="Center" Icon="Rocket" IconVariant="Regular" Foreground="{DynamicResource AccentFillColorDefaultBrush}" />
+                        <TextBlock Text="Hotfix Queue (URGENT only)" Classes="section-title" />
                     </StackPanel>
-                    <Border
-                        Padding="10"
-                        Background="{DynamicResource SubtleFillColorSecondaryBrush}"
-                        CornerRadius="8">
-                        <ItemsControl
-                            sortable:Sortable.DropCommand="{Binding ConditionalItemDroppedCommand}"
-                            sortable:Sortable.Droppable="True"
-                            sortable:Sortable.Group="conditional-demo"
-                            ItemsSource="{Binding ConditionalTargetItems}">
+                    <Border Padding="10" Classes="panel">
+                        <ItemsControl sortable:Sortable.DropCommand="{Binding ConditionalItemDroppedCommand}" sortable:Sortable.Droppable="True" sortable:Sortable.Group="conditional-demo" ItemsSource="{Binding ConditionalTargetItems}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <StackPanel Spacing="6" />
@@ -115,39 +55,17 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="models:SortableItem">
-                                    <Border
-                                        sortable:Sortable.IsDroppable="True"
-                                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="6"
-                                        Cursor="Hand">
-                                        <Grid ColumnDefinitions="4,*">
-                                            <Border
-                                                Grid.Column="0"
-                                                Background="{DynamicResource AccentFillColorDefaultBrush}"
-                                                CornerRadius="5,0,0,5" />
-                                            <StackPanel Grid.Column="1" Margin="10,9" Spacing="4">
+                                    <Border sortable:Sortable.IsDroppable="True" Classes="item-card">
+                                        <Grid ColumnDefinitions="*">
+                                            
+                                            <StackPanel Margin="10,9" Spacing="4">
                                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                                                    <TextBlock
-                                                        VerticalAlignment="Center"
-                                                        FontSize="12"
-                                                        FontWeight="SemiBold"
-                                                        Text="{Binding Name}"
-                                                        TextWrapping="Wrap" />
-                                                    <Border
-                                                        Grid.Column="1"
-                                                        Padding="6,2"
-                                                        VerticalAlignment="Center"
-                                                        Background="{DynamicResource AccentFillColorDefaultBrush}"
-                                                        CornerRadius="3">
-                                                        <TextBlock FontSize="9" FontWeight="Bold" Foreground="White" Text="{Binding Tag}" />
+                                                    <TextBlock VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Text="{Binding Name}" TextWrapping="Wrap" />
+                                                    <Border Grid.Column="1" VerticalAlignment="Center" Classes="badge">
+                                                        <TextBlock Text="{Binding Tag}" Classes="badge-text" />
                                                     </Border>
                                                 </Grid>
-                                                <TextBlock
-                                                    FontSize="11"
-                                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                                    Text="{Binding Note}" />
+                                                <TextBlock Text="{Binding Note}" Classes="caption" />
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -158,46 +76,7 @@
                 </StackPanel>
             </Grid>
             <!-- Event Log Panel -->
-            <Border
-                Padding="12"
-                Background="{DynamicResource LayerFillColorDefaultBrush}"
-                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="8">
-                <StackPanel Spacing="8">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
-                            <TextBlock Text="⏱" FontSize="14" VerticalAlignment="Center" />
-                            <TextBlock FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Text="Event Log" />
-                        </StackPanel>
-                        <Button Grid.Column="1" Command="{Binding ClearEventLogCommand}" Content="Clear" />
-                    </Grid>
-                    <Border Height="1" Background="{DynamicResource CardStrokeColorDefaultBrush}" Opacity="0.5" />
-                    <ScrollViewer MaxHeight="130" VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding EventLog}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="logmodels:EventLogEntry">
-                                    <Grid ColumnDefinitions="55,20,*" ColumnSpacing="6" Margin="0,2">
-                                        <TextBlock
-                                            Grid.Column="0"
-                                            FontSize="11"
-                                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                            VerticalAlignment="Center"
-                                            Text="{Binding Time}" />
-                                        <TextBlock Grid.Column="1" FontSize="13" VerticalAlignment="Center" Text="{Binding Emoji}" />
-                                        <TextBlock
-                                            Grid.Column="2"
-                                            FontSize="12"
-                                            VerticalAlignment="Center"
-                                            Text="{Binding Message}"
-                                            TextWrapping="Wrap" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
-                </StackPanel>
-            </Border>
+            <controls:EventLogPanel />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

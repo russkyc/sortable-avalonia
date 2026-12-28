@@ -25,6 +25,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Sortable.Avalonia.Demo.Models;
 
+using FluentIcons.Common;
+
 namespace Sortable.Avalonia.Demo.ViewModels.Demos;
 
 public partial class VerticalListDemoViewModel : DemoViewModelBase
@@ -41,12 +43,12 @@ public partial class VerticalListDemoViewModel : DemoViewModelBase
     {
         SimpleList =
         [
-            new SortableItem("Fix auth timeout regression") { Tag = "P0", Note = "Backend · 2 PRs waiting" },
-            new SortableItem("Resolve billing edge case") { Tag = "P0", Note = "Finance · Regression test" },
-            new SortableItem("Prioritize customer bug reports") { Tag = "P1", Note = "CS escalation · 5 affected" },
-            new SortableItem("Update analytics dashboard") { Tag = "P1", Note = "Product · Design ready" },
-            new SortableItem("Migrate legacy endpoints") { Tag = "P2", Note = "Platform · Phase 2 scope" },
-            new SortableItem("Audit third-party API tokens") { Tag = "P2", Note = "Security · Compliance due" },
+            new SortableItem("Fix auth timeout regression") { Tag = "P0", Note = "Backend - 2 PRs waiting" },
+            new SortableItem("Resolve billing edge case") { Tag = "P0", Note = "Finance - Regression test" },
+            new SortableItem("Prioritize customer bug reports") { Tag = "P1", Note = "CS escalation - 5 affected" },
+            new SortableItem("Update analytics dashboard") { Tag = "P1", Note = "Product - Design ready" },
+            new SortableItem("Migrate legacy endpoints") { Tag = "P2", Note = "Platform - Phase 2 scope" },
+            new SortableItem("Audit third-party API tokens") { Tag = "P2", Note = "Security - Compliance due" },
             new SortableItem("Update dependency packages") { Tag = "P3", Note = "Maintenance" },
             new SortableItem("Redesign onboarding flow") { Tag = "P1", Note = "UX Design" },
             new SortableItem("Refactor data layer caching") { Tag = "P1", Note = "Performance" },
@@ -68,14 +70,14 @@ public partial class VerticalListDemoViewModel : DemoViewModelBase
     private void OnSortSimpleListProgrammatically()
     {
         if (SimpleList.Count > 0)
-            LogEvent("⬆", $"Escalated '{SimpleList[^1].Name}' to top");
+            LogEvent(Icon.ArrowUp, $"Escalated '{SimpleList[^1].Name}' to top");
         RotateLastItemToFront(SimpleList);
     }
 
     [RelayCommand]
     private void OnRandomizeSimpleList()
     {
-        LogEvent("🔀", "Queue shuffled randomly");
+        LogEvent(Icon.ArrowShuffle, "Queue shuffled randomly");
         ShuffleCollection(SimpleList);
     }
 
@@ -83,7 +85,7 @@ public partial class VerticalListDemoViewModel : DemoViewModelBase
     private void OnItemReleased(SortableReleaseEventArgs e)
     {
         if (e.Item is not SortableItem item) return;
-        LogEvent("ℹ️", $"'{item.Name}' removed from queue");
+        LogEvent(Icon.Delete, $"'{item.Name}' removed from queue");
         SimpleList.Remove(item);
     }
 }

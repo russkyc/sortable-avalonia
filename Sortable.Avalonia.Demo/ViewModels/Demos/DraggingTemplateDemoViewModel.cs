@@ -1,4 +1,4 @@
-﻿// MIT License
+// MIT License
 // Copyright (c) 2026 Russell Camo (russkyc)
 
 using System;
@@ -6,23 +6,25 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Sortable.Avalonia.Demo.Models;
+using FluentIcons.Common;
 namespace Sortable.Avalonia.Demo.ViewModels.Demos;
+
 public partial class DraggingTemplateDemoViewModel : DemoViewModelBase
 {
     [ObservableProperty]
     private ObservableCollection<SortableItem> _intake = new()
-    {
-        new SortableItem("Shipping") { Tag = "🚚", Note = "Logistics and tracking" },
-        new SortableItem("Inventory") { Tag = "📦", Note = "Stock and warehouse" },
-        new SortableItem("Returns") { Tag = "↩️", Note = "Customer returns" }
-    };
+  {
+      new SortableItem("Shipping") { Tag = "SHP", Icon = Icon.Cube, Note = "Logistics and tracking" },
+          new SortableItem("Inventory") { Tag = "INV", Icon = Icon.BoxMultiple, Note = "Stock and warehouse" },
+              new SortableItem("Returns") { Tag = "RET", Icon = Icon.ArrowCounterclockwise, Note = "Customer returns" }
+  };
 
     [ObservableProperty]
     private ObservableCollection<SortableItem> _resolution = new()
-    {
-        new SortableItem("Billing") { Tag = "💳", Note = "Invoices and payments" },
-        new SortableItem("Support") { Tag = "🛟", Note = "Customer support" }
-    };
+  {
+      new SortableItem("Billing") { Tag = "BILL", Icon = Icon.Payment, Note = "Invoices and payments" },
+          new SortableItem("Support") { Tag = "SUP", Icon = Icon.Chat, Note = "Customer support" }
+  };
 
     private readonly Random _random = new();
 
@@ -35,14 +37,14 @@ public partial class DraggingTemplateDemoViewModel : DemoViewModelBase
         e.TransferMode = SortableTransferMode.Move;
         var isToResolution = ReferenceEquals(e.TargetCollection, Resolution);
         if (TryApplyDropMutation(e))
-            LogEvent(isToResolution ? "💳" : "🚚",
-                $"'{item.Name}' moved to {(isToResolution ? "Resolved" : "Intake")}");
+            LogEvent(isToResolution ? Icon.ArrowRight : Icon.ArrowUndo,
+            $"'{item.Name}' moved to {(isToResolution ? "Resolved" : "Intake")}");
     }
 
     [RelayCommand]
     private void ItemReleased(SortableReleaseEventArgs e)
     {
-        LogEvent("ℹ️", $"'{e.Item}' released without dropping");
+        LogEvent(Icon.ArrowExport, $"'{e.Item}' released without dropping");
     }
 
     [RelayCommand]
@@ -56,7 +58,7 @@ public partial class DraggingTemplateDemoViewModel : DemoViewModelBase
     private void MoveTopIntakeToResolution()
     {
         if (Intake.Count == 0) return;
-        LogEvent("✅", $"'{Intake[0].Name}' resolved (programmatic)");
+        LogEvent(Icon.CheckmarkCircle, $"'{Intake[0].Name}' resolved (programmatic)");
         MoveTopItem(Intake, Resolution);
     }
 
@@ -64,7 +66,7 @@ public partial class DraggingTemplateDemoViewModel : DemoViewModelBase
     private void MoveTopResolutionToIntake()
     {
         if (Resolution.Count == 0) return;
-        LogEvent("📥", $"'{Resolution[0].Name}' re-opened (programmatic)");
+        LogEvent(Icon.ArrowCounterclockwise, $"'{Resolution[0].Name}' re-opened (programmatic)");
         MoveTopItem(Resolution, Intake);
     }
 
@@ -75,13 +77,13 @@ public partial class DraggingTemplateDemoViewModel : DemoViewModelBase
         if (moveAToB)
         {
             if (Intake.Count == 0) return;
-            LogEvent("✅", $"'{Intake[0].Name}' resolved (random)");
+            LogEvent(Icon.CheckmarkCircle, $"'{Intake[0].Name}' resolved (random)");
             MoveTopItem(Intake, Resolution);
         }
         else
         {
             if (Resolution.Count == 0) return;
-            LogEvent("📥", $"'{Resolution[0].Name}' re-opened (random)");
+            LogEvent(Icon.ArrowCounterclockwise, $"'{Resolution[0].Name}' re-opened (random)");
             MoveTopItem(Resolution, Intake);
         }
     }

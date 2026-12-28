@@ -1,4 +1,4 @@
-﻿// MIT License
+// MIT License
 // 
 // Copyright (c) 2026 Russell Camo (russkyc)
 // 
@@ -26,6 +26,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Sortable.Avalonia.Demo.Models;
 
+using FluentIcons.Common;
+
 namespace Sortable.Avalonia.Demo.ViewModels.Demos;
 
 public partial class MultipleGroupsDemoViewModel : DemoViewModelBase
@@ -33,32 +35,32 @@ public partial class MultipleGroupsDemoViewModel : DemoViewModelBase
     [ObservableProperty]
     private ObservableCollection<SortableItem> _groupA1 =
     [
-        new SortableItem("UI bug triage")             { Tag = "🎨", Note = "Design · High priority" },
-        new SortableItem("Checkout conversion test")   { Tag = "🎨", Note = "Design · A/B running" },
-        new SortableItem("Header nav redesign")        { Tag = "🎨", Note = "Design · Figma ready" },
-    ];
+        new SortableItem("UI bug triage")   { Icon = Icon.DesignIdeas, Note = "Design - High priority" },
+        new SortableItem("Checkout conversion test") { Icon = Icon.DataBarVertical, Note = "Design - A/B running" },
+        new SortableItem("Header nav redesign")  { Icon = Icon.PanelLeft, Note = "Design - Figma ready" },
+  ];
 
     [ObservableProperty]
     private ObservableCollection<SortableItem> _groupA2 =
     [
-        new SortableItem("Design QA pass")       { Tag = "🎨", Note = "Design · Review needed" },
-        new SortableItem("Accessibility fixes")  { Tag = "🎨", Note = "Design · WCAG 2.1 AA" },
-    ];
+        new SortableItem("Design QA pass") { Icon = Icon.CheckmarkCircle, Note = "Design - Review needed" },
+        new SortableItem("Accessibility fixes")  { Icon = Icon.Person, Note = "Design - WCAG 2.1 AA" },
+  ];
 
     [ObservableProperty]
     private ObservableCollection<SortableItem> _groupB1 =
     [
-        new SortableItem("Data retention policy") { Tag = "🔒", Note = "Security · Compliance" },
-        new SortableItem("Audit log exports")     { Tag = "🔒", Note = "Security · GDPR req." },
-        new SortableItem("SSO provisioning flow") { Tag = "🔒", Note = "Security · Enterprise" },
-    ];
+        new SortableItem("Data retention policy") { Icon = Icon.ShieldLock, Note = "Security - Compliance" },
+        new SortableItem("Audit log exports") { Icon = Icon.DocumentSearch, Note = "Security - GDPR req." },
+        new SortableItem("SSO provisioning flow") { Icon = Icon.Key, Note = "Security - Enterprise" },
+  ];
 
     [ObservableProperty]
     private ObservableCollection<SortableItem> _groupB2 =
     [
-        new SortableItem("IAM threat model")      { Tag = "🔒", Note = "Security · Quarterly" },
-        new SortableItem("Risk register update")  { Tag = "🔒", Note = "Security · Due Friday" },
-    ];
+        new SortableItem("IAM threat model")  { Icon = Icon.ShieldTask, Note = "Security - Quarterly" },
+        new SortableItem("Risk register update")  { Icon = Icon.Warning, Note = "Security - Due Friday" },
+  ];
 
     [RelayCommand]
     private void OnItemDropped(SortableDropEventArgs e)
@@ -66,21 +68,21 @@ public partial class MultipleGroupsDemoViewModel : DemoViewModelBase
         if (e.Item is not SortableItem item) return;
 
         var collectionMap = new Dictionary<System.Collections.IList, string>
-        {
-            { GroupA1, "Design Sprint A" },
-            { GroupA2, "Design Sprint B" },
-            { GroupB1, "Security Queue A" },
-            { GroupB2, "Security Queue B" },
-        };
+  {
+  { GroupA1, "Design Sprint A" },
+  { GroupA2, "Design Sprint B" },
+  { GroupB1, "Security Queue A" },
+  { GroupB2, "Security Queue B" },
+  };
 
         if (e.SourceCollection == null || e.TargetCollection == null ||
-            !collectionMap.ContainsKey(e.SourceCollection) ||
-            !collectionMap.ContainsKey(e.TargetCollection))
+        !collectionMap.ContainsKey(e.SourceCollection) ||
+        !collectionMap.ContainsKey(e.TargetCollection))
             return;
 
         e.IsAccepted = true;
         e.TransferMode = SortableTransferMode.Move;
         if (TryApplyDropMutation(e))
-            LogEvent("🔄", $"'{item.Name}' → {collectionMap[e.TargetCollection]}");
+            LogEvent(Icon.ArrowRight, $"'{item.Name}'  {collectionMap[e.TargetCollection]}");
     }
 }

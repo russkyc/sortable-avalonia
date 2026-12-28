@@ -1,4 +1,4 @@
-﻿// MIT License
+// MIT License
 // 
 // Copyright (c) 2026 Russell Camo (russkyc)
 // 
@@ -43,4 +43,6 @@ public class MainWindowViewModel : ViewModelBase
     public SwapModeDemoViewModel SwapModeDemo { get; } = new();
     public CrossCollectionSwapDemoViewModel CrossCollectionSwapDemo { get; } = new();
     public UniformGridSwapDemoViewModel UniformGridSwapDemo { get; } = new();
+    public VirtualizedListDemoViewModel VirtualizedListDemo { get; } = new();
+    public GhostPanelDemoViewModel GhostPanelDemo { get; } = new();
 }

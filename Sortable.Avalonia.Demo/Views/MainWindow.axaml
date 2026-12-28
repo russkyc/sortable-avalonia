@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:ic="using:FluentIcons.Avalonia"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:vm="using:Sortable.Avalonia.Demo.ViewModels"
     Title="Sortable.Avalonia Demo"
@@ -17,199 +18,289 @@
         <vm:MainWindowViewModel />
     </Design.DataContext>
 
-    <Grid ColumnDefinitions="230,*">
-
+    <Grid ColumnDefinitions="256,*">
         <!--  Navigation Pane  -->
         <Border
             Grid.Column="0"
-            Background="{DynamicResource NavPaneBackgroundBrush}"
-            BorderBrush="{DynamicResource NavPaneBorderBrush}"
+            Background="{DynamicResource LayerFillColorDefaultBrush}"
+            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
             BorderThickness="0,0,1,0">
             <DockPanel>
                 <!--  Pane Header  -->
-                <StackPanel DockPanel.Dock="Top" Margin="12,12,12,4" Spacing="0">
+                <StackPanel
+                    DockPanel.Dock="Top"
+                    Margin="16,16,16,10"
+                    Spacing="2">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Border
+                            Width="28"
+                            Height="28"
+                            Background="{DynamicResource AccentFillColorDefaultBrush}"
+                            CornerRadius="6">
+                            <ic:FluentIcon
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="16"
+                                Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"
+                                Icon="ArrowSort"
+                                IconVariant="Regular" />
+                        </Border>
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontSize="16"
+                            FontWeight="SemiBold"
+                            Text="Sortable.Avalonia" />
+                    </StackPanel>
                     <TextBlock
-                        FontSize="16"
-                        FontWeight="SemiBold"
-                        Text="Sortable.Avalonia" />
-                    <TextBlock
-                        FontSize="11"
-                        Opacity="0.6"
+                        Margin="36,0,0,0"
+                        Classes="caption"
                         Text="Feature Demos" />
                 </StackPanel>
 
                 <!--  Navigation Items  -->
-                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer
+                    HorizontalScrollBarVisibility="Disabled"
+                    VerticalScrollBarVisibility="Auto">
                     <ListBox
                         x:Name="NavList"
-                        Margin="4,4,4,4"
+                        Margin="8,4,8,12"
+                        Background="Transparent"
+                        BorderThickness="0"
                         SelectionChanged="NavList_OnSelectionChanged">
                         <ListBox.Styles>
                             <Style Selector="ListBoxItem">
-                                <Setter Property="Padding" Value="10,6" />
-                                <Setter Property="CornerRadius" Value="4" />
+                                <Setter Property="Padding" Value="10,8" />
+                                <Setter Property="CornerRadius" Value="6" />
                             </Style>
                             <Style Selector="ListBoxItem:disabled">
+                                <Setter Property="Padding" Value="10,14,10,4" />
                                 <Setter Property="Opacity" Value="1" />
                                 <Setter Property="Cursor" Value="Arrow" />
-                                <Setter Property="Padding" Value="4,10,4,2" />
                                 <Setter Property="Focusable" Value="False" />
                             </Style>
                         </ListBox.Styles>
 
-                        <!--  Sorting  -->
                         <ListBoxItem IsEnabled="False">
-                            <TextBlock
-                                FontSize="11"
-                                FontWeight="SemiBold"
-                                Foreground="{DynamicResource NavHeaderForegroundBrush}"
-                                Text="SORTING" />
+                            <TextBlock Classes="nav-header" Text="SORTING" />
                         </ListBoxItem>
                         <ListBoxItem Tag="VerticalList">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock FontSize="14" Text="≡" VerticalAlignment="Center" />
-                                <TextBlock Text="Task Queue" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ic:FluentIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    Icon="ArrowSort"
+                                    IconVariant="Regular" />
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="Task Queue" />
                             </StackPanel>
                         </ListBoxItem>
                         <ListBoxItem Tag="ListBox">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock FontSize="14" Text="≗" VerticalAlignment="Center" />
-                                <TextBlock Text="ListBox Demo" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ic:FluentIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    Icon="AppsList"
+                                    IconVariant="Regular" />
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="ListBox Demo" />
                             </StackPanel>
                         </ListBoxItem>
                         <ListBoxItem Tag="HorizontalStack">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock FontSize="14" Text="⊞" VerticalAlignment="Center" />
-                                <TextBlock Text="Pipeline Stages" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ic:FluentIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    Icon="ArrowStepInRight"
+                                    IconVariant="Regular" />
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="Pipeline Stages" />
                             </StackPanel>
                         </ListBoxItem>
                         <ListBoxItem Tag="GridLayout">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock FontSize="14" Text="⚙" VerticalAlignment="Center" />
-                                <TextBlock Text="Dashboard Grid" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ic:FluentIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    Icon="Grid"
+                                    IconVariant="Regular" />
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="Dashboard Grid" />
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem Tag="VirtualizedList">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ic:FluentIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    Icon="ArrowSortDownLines"
+                                    IconVariant="Regular" />
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="Virtualized ListBox (1,000)" />
                             </StackPanel>
                         </ListBoxItem>
 
-                        <!--  Control Features  -->
                         <ListBoxItem IsEnabled="False">
-                            <TextBlock
-                                FontSize="11"
-                                FontWeight="SemiBold"
-                                Foreground="{DynamicResource NavHeaderForegroundBrush}"
-                                Text="CONTROL FEATURES" />
+                            <TextBlock Classes="nav-header" Text="CONTROL FEATURES" />
                         </ListBoxItem>
                         <ListBoxItem Tag="DragHandle">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock FontSize="14" Text="⋮" VerticalAlignment="Center" />
-                                <TextBlock Text="Drag Handle" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ic:FluentIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    Icon="HandRight"
+                                    IconVariant="Regular" />
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="Drag Handle" />
                             </StackPanel>
                         </ListBoxItem>
                         <ListBoxItem Tag="MultipleGroups">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock FontSize="14" Text="📁" VerticalAlignment="Center" />
-                                <TextBlock Text="Multiple Groups" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ic:FluentIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    Icon="Group"
+                                    IconVariant="Regular" />
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="Multiple Groups" />
                             </StackPanel>
                         </ListBoxItem>
                         <ListBoxItem Tag="DisabledItems">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock FontSize="14" Text="⊟" VerticalAlignment="Center" />
-                                <TextBlock Text="Disabled Items" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ic:FluentIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    Icon="LockClosed"
+                                    IconVariant="Regular" />
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="Disabled Items" />
                             </StackPanel>
                         </ListBoxItem>
                         <ListBoxItem Tag="SortableOnly">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock FontSize="14" Text="⇅" VerticalAlignment="Center" />
-                                <TextBlock Text="Sortable Only" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ic:FluentIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    Icon="ArrowSort"
+                                    IconVariant="Regular" />
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="Sortable Only" />
                             </StackPanel>
                         </ListBoxItem>
                         <ListBoxItem Tag="DroppableOnly">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock FontSize="14" Text="↓" VerticalAlignment="Center" />
-                                <TextBlock Text="Droppable Only" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ic:FluentIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    Icon="ArrowJoin"
+                                    IconVariant="Regular" />
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="Droppable Only" />
                             </StackPanel>
                         </ListBoxItem>
                         <ListBoxItem Tag="DraggingTemplate">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock FontSize="14" Text="≡" VerticalAlignment="Center" />
-                                <TextBlock Text="Custom Drag Template" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ic:FluentIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    Icon="ArrowMove"
+                                    IconVariant="Regular" />
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="Custom Drag Template" />
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem Tag="GhostPanels">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ic:FluentIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    Icon="Sparkle"
+                                    IconVariant="Regular" />
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="Ghost Panel Styling" />
                             </StackPanel>
                         </ListBoxItem>
 
-                        <!--  Cross-Collection  -->
                         <ListBoxItem IsEnabled="False">
-                            <TextBlock
-                                FontSize="11"
-                                FontWeight="SemiBold"
-                                Foreground="{DynamicResource NavHeaderForegroundBrush}"
-                                Text="CROSS-COLLECTION" />
+                            <TextBlock Classes="nav-header" Text="CROSS-COLLECTION" />
                         </ListBoxItem>
                         <ListBoxItem Tag="CrossCollectionInteraction">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock FontSize="14" Text="↻" VerticalAlignment="Center" />
-                                <TextBlock Text="Cross-Collection Transfer" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ic:FluentIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    Icon="ArrowSwap"
+                                    IconVariant="Regular" />
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="Cross-Collection Transfer" />
                             </StackPanel>
                         </ListBoxItem>
                         <ListBoxItem Tag="Kanban">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock FontSize="14" Text="⊞" VerticalAlignment="Center" />
-                                <TextBlock Text="Kanban Board" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ic:FluentIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    Icon="Board"
+                                    IconVariant="Regular" />
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="Kanban Board" />
                             </StackPanel>
                         </ListBoxItem>
                         <ListBoxItem Tag="ConditionalAcceptance">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock FontSize="14" Text="⊕" VerticalAlignment="Center" />
-                                <TextBlock Text="Conditional Acceptance" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ic:FluentIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    Icon="ShieldCheckmark"
+                                    IconVariant="Regular" />
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="Conditional Acceptance" />
                             </StackPanel>
                         </ListBoxItem>
 
-                        <!--  Transfer &amp; Sort Modes  -->
                         <ListBoxItem IsEnabled="False">
-                            <TextBlock
-                                FontSize="11"
-                                FontWeight="SemiBold"
-                                Foreground="{DynamicResource NavHeaderForegroundBrush}"
-                                Text="TRANSFER &amp; SORT MODES" />
+                            <TextBlock Classes="nav-header" Text="TRANSFER &amp; SORT MODES" />
                         </ListBoxItem>
                         <ListBoxItem Tag="SortMode">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock FontSize="14" Text="♫" VerticalAlignment="Center" />
-                                <TextBlock Text="Playlist (Sort Mode)" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ic:FluentIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    Icon="MusicNote2"
+                                    IconVariant="Regular" />
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="Playlist (Sort Mode)" />
                             </StackPanel>
                         </ListBoxItem>
                         <ListBoxItem Tag="SwapMode">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock FontSize="14" Text="👤" VerticalAlignment="Center" />
-                                <TextBlock Text="On-Call Roster (Swap)" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ic:FluentIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    Icon="ArrowSwap"
+                                    IconVariant="Regular" />
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="On-Call Roster (Swap)" />
                             </StackPanel>
                         </ListBoxItem>
                         <ListBoxItem Tag="CopyMode">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock FontSize="14" Text="⎘" VerticalAlignment="Center" />
-                                <TextBlock Text="Template Library (Copy)" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ic:FluentIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    Icon="Copy"
+                                    IconVariant="Regular" />
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="Template Library (Copy)" />
                             </StackPanel>
                         </ListBoxItem>
                         <ListBoxItem Tag="CrossSwap">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock FontSize="14" Text="⇄" VerticalAlignment="Center" />
-                                <TextBlock Text="Team Swap (Cross)" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ic:FluentIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    Icon="ArrowBidirectionalLeftRight"
+                                    IconVariant="Regular" />
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="Team Swap (Cross)" />
                             </StackPanel>
                         </ListBoxItem>
                         <ListBoxItem Tag="UniformGridSwap">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock FontSize="14" Text="⇌" VerticalAlignment="Center" />
-                                <TextBlock Text="Grid Swap" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ic:FluentIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    Icon="GridDots"
+                                    IconVariant="Regular" />
+                                <TextBlock VerticalAlignment="Center" FontSize="13" Text="Grid Swap" />
                             </StackPanel>
                         </ListBoxItem>
-
                     </ListBox>
                 </ScrollViewer>
             </DockPanel>
         </Border>
 
         <!--  Main content area  -->
-        <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled">
-            <ContentControl x:Name="DemoContent" />
-        </ScrollViewer>
-
+        <ContentControl x:Name="DemoContent" Grid.Column="1" />
     </Grid>
 </Window>
